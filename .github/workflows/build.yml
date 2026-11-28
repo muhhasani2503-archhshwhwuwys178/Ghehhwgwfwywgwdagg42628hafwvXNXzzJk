@@ -238,20 +238,29 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
+<<<<<<< HEAD
       # Publish only the universal APK to GitHub Releases.
+=======
+      # Publish only the universal APK as a stable, latest GitHub Release.
+>>>>>>> 1082df7 (Update OpenStream release workflow)
       - name: Publish APK to GitHub Releases
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: cloudplay-build-${{ github.run_number }}
-          name: CloudPlay Build ${{ github.run_number }}
+          tag_name: openstream-build-${{ github.run_number }}
+          name: OpenStream ${{ github.run_number }}
           body: |
-            CloudPlay APK Build
+            OpenStream APK Release
 
             Build Number: ${{ github.run_number }}
             Commit: ${{ github.sha }}
           files: release-dist/OpenStream.apk
+<<<<<<< HEAD
           prerelease: true
+=======
+          prerelease: false
+          make_latest: true
+>>>>>>> 1082df7 (Update OpenStream release workflow)
           fail_on_unmatched_files: true
 
   analyze:
