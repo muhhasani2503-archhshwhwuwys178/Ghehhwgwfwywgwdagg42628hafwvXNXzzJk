@@ -1,16 +1,13 @@
+
 name: Build APKs
 
 on:
-  # beta is the branch testers follow: work lands there first and a push to it
-  # is the only thing that posts an APK. main moves through the beta -> main
-  # pull request and is what releases are cut from.
   push:
     branches: [ main, beta ]
   pull_request:
     branches: [ main, beta ]
   workflow_dispatch:
 
-# Least privilege by default: no job gets a token unless it asks for one below.
 permissions: {}
 
 concurrency:
@@ -18,9 +15,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Nothing builds until this job says the run was started by someone with write
-  # access to this repository. Every other job hangs off it via `needs`, so an
-  # untrusted PR costs a few seconds of a runner and stops.
   authorize:
     name: Authorize run
     runs-on: ubuntu-latest
@@ -36,21 +30,12 @@ jobs:
           ACTOR: ${{ github.actor }}
           REPO: ${{ github.repository }}
           REPO_OWNER: ${{ github.repository_owner }}
-          # Computed by GitHub from repo membership; a PR author cannot set it.
           PR_ASSOCIATION: ${{ github.event.pull_request.author_association }}
           PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
-          # Optional repo variable, a space separated list of logins the owner
-          # wants treated as trusted (Settings > Secrets and variables > Actions).
-          # Commas are tolerated here; the release gate in telegram-notify.yml
-          # matches on spaces, so prefer spaces.
           EXTRA_TRUSTED: ${{ vars.TRUSTED_ACTORS }}
         run: |
           set -euo pipefail
 
-          # Bots that push on the owner's behalf. Everything else has to earn it
-          # through repository membership.
-          # read -a splits on whitespace without pathname expansion, which the
-          # bracketed bot logins need: unquoted `claude[bot]` is a glob pattern.
           read -r -a TRUSTED <<< "${REPO_OWNER} claude claude[bot] claude-bot claude-code[bot] ${EXTRA_TRUSTED//,/ }"
 
           actor_is_trusted() {
@@ -70,16 +55,11 @@ jobs:
           case "${EVENT_NAME}" in
             pull_request)
               if [ "${PR_HEAD_REPO}" = "${REPO}" ]; then
-                # A branch can only exist in this repo if someone with write
-                # access pushed it, so a same-repo PR is authorized by construction.
                 allowed=true
                 reason="same-repo pull request"
               else
                 is_fork_pr=true
                 case "${PR_ASSOCIATION}" in
-                  # To also let previously merged contributors build fork PRs,
-                  # add CONTRIBUTOR to this list. Left out on purpose: it is not
-                  # a permission the owner granted.
                   OWNER|MEMBER|COLLABORATOR)
                     allowed=true
                     reason="fork pull request from ${PR_ASSOCIATION}"
@@ -143,8 +123,6 @@ jobs:
 
     - name: Build Debug APK
       env:
-        # Optional: without it the build falls back to TMDB's DEMO_KEY,
-        # which is heavily rate-limited.
         TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
       run: ./gradlew assembleDebug
 
@@ -175,8 +153,6 @@ jobs:
   build-release:
     name: Build Release APK
     needs: authorize
-    # Fork PRs never receive the signing secrets, so a release build there would
-    # fail on the keystore decode. Debug still runs for them.
     if: needs.authorize.outputs.allowed == 'true' && needs.authorize.outputs.is-fork-pr != 'true'
     runs-on: ubuntu-latest
     permissions:
@@ -187,9 +163,6 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v7
       with:
-        # Telegram changelogs are computed from the last successfully delivered
-        # beta head, which can be older than checkout's default shallow history.
-        # Full depth also brings origin/main, the fallback starting point.
         fetch-depth: 0
         persist-credentials: false
 
@@ -197,7 +170,7 @@ jobs:
       uses: actions/setup-java@v6
       with:
         java-version: '17'
-        distribution: 'temurin'
+        distribution: temurin
         cache: gradle
 
     - name: Grant execute permission for gradlew
@@ -206,25 +179,34 @@ jobs:
     - name: Restore release keystore
       shell: bash
       env:
-        OPENSTREAM_KEYSTORE_BASE64: ${{ secrets.OPENSTREAM_KEYSTORE_BASE64 }}
+        CLOUDPLAY_KEYSTORE_BASE64: ${{ secrets.CLOUDPLAY_KEYSTORE_BASE64 }}
       run: |
-        if [[ -z "$OPENSTREAM_KEYSTORE_BASE64" ]]; then
-          echo "Missing required GitHub Actions secret: OPENSTREAM_KEYSTORE_BASE64" >&2
+        set -euo pipefail
+
+        if [[ -z "$CLOUDPLAY_KEYSTORE_BASE64" ]]; then
+          echo "Missing required GitHub Actions secret: CLOUDPLAY_KEYSTORE_BASE64" >&2
           exit 1
         fi
 
-        keystore_path="$RUNNER_TEMP/openstream-release.jks"
-        printf '%s' "$OPENSTREAM_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
+        keystore_path="$RUNNER_TEMP/cloudplay-release.jks"
+        printf '%s' "$CLOUDPLAY_KEYSTORE_BASE64" | base64 --decode > "$keystore_path"
+
+        if [[ ! -s "$keystore_path" ]]; then
+          echo "Decoded keystore is empty." >&2
+          exit 1
+        fi
 
     - name: Build signed universal release APK
       shell: bash
       env:
-        OPENSTREAM_KEYSTORE_PATH: ${{ runner.temp }}/openstream-release.jks
+        OPENSTREAM_KEYSTORE_PATH: ${{ runner.temp }}/cloudplay-release.jks
         OPENSTREAM_KEYSTORE_PASSWORD: ${{ secrets.OPENSTREAM_KEYSTORE_PASSWORD }}
         OPENSTREAM_KEY_ALIAS: ${{ secrets.OPENSTREAM_KEY_ALIAS }}
         OPENSTREAM_KEY_PASSWORD: ${{ secrets.OPENSTREAM_KEY_PASSWORD }}
         TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
       run: |
+        set -euo pipefail
+
         for variable in \
           OPENSTREAM_KEYSTORE_PASSWORD \
           OPENSTREAM_KEY_ALIAS \
@@ -262,10 +244,6 @@ jobs:
         if-no-files-found: error
         retention-days: 14
 
-    # R8 deobfuscation map for this exact build. Release stack traces arriving
-    # through the in-app diagnostics export are only readable against the mapping
-    # of the versionCode that produced them, so keep it as a retained workflow
-    # artifact for maintainers rather than a public release asset.
     - name: Upload Release mapping.txt
       uses: actions/upload-artifact@v7
       with:
@@ -293,6 +271,7 @@ jobs:
             build-mode: none
           - language: java-kotlin
             build-mode: manual
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
