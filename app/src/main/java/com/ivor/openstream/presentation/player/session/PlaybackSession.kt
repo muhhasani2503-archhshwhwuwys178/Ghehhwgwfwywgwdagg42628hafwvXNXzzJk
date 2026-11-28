@@ -12,21 +12,32 @@ import androidx.media3.cast.CastPlayer
 import androidx.media3.cast.SessionAvailabilityListener
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
+import androidx.media3.common.Format
+import androidx.media3.common.Tracks
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.TransferListener
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.DecoderReuseEvaluation
+import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import androidx.media3.exoplayer.source.LoadEventInfo
+import com.ivor.openstream.data.streaming.RewindDataSource
+import com.ivor.openstream.data.playback.requiresHdrOutput
+import com.ivor.openstream.data.playback.selectedVideoRanges
+import com.ivor.openstream.di.PlaybackBuffer
+import java.util.UUID
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.util.EventLogger
 import androidx.media3.session.MediaSession
@@ -39,8 +50,15 @@ import com.ivor.openstream.BuildConfig
 import com.ivor.openstream.MainActivity
 import com.ivor.openstream.data.cast.CastMediaItemConverter
 import com.ivor.openstream.data.cast.CastMediaProxy
+import com.ivor.openstream.data.cast.HlsAudioRendition
+import com.ivor.openstream.data.cast.HlsRenditionSelector
+import com.ivor.openstream.data.cast.HlsSelection
 import com.ivor.openstream.data.playback.DeviceDecoders
 import com.ivor.openstream.data.playback.StreamDataGuard
+import com.ivor.openstream.data.playback.VideoShaderControl
+import com.ivor.openstream.data.playback.VideoShaderEffect
+import com.ivor.openstream.data.settings.VideoShaderCustomization
+import com.ivor.openstream.data.local.entity.LOCAL_MEDIA_TYPE
 import com.ivor.openstream.data.playback.VolumeBooster
 import com.ivor.openstream.data.remote.model.SubtitleDto
 import com.ivor.openstream.data.settings.AppSettingsStore
@@ -70,6 +88,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.net.InetAddress
+import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.abs
@@ -125,6 +144,20 @@ data class CastSubtitleOption(val id: String, val label: String, val language: S
 
 data class CastSubtitles(val options: List<CastSubtitleOption> = emptyList(), val activeId: String? = null)
 
+/** An audio rendition of the stream on the TV, by its playlist NAME and LANGUAGE. */
+data class CastAudioOption(val id: String, val label: String, val name: String?, val language: String?)
+
+/**
+ * The renditions the stream on the TV offers and the ones it plays: [qualities] are heights,
+ * tallest first, and a [selectedHeight] of 0 means automatic.
+ */
+data class CastStreamOptions(
+    val qualities: List<Int> = emptyList(),
+    val selectedHeight: Int = 0,
+    val audios: List<CastAudioOption> = emptyList(),
+    val selectedAudioId: String? = null
+)
+
 /** A pending stop: after a set time, or when the current episode or movie ends. */
 sealed interface SleepTimer {
     data class After(val minutes: Int, val endsAtMs: Long) : SleepTimer
@@ -151,16 +184,21 @@ class PlaybackSession @Inject constructor(
     private val cache: Cache,
     private val watchProgressRepository: WatchProgressRepository,
     private val castProxy: CastMediaProxy,
+    @PlaybackBuffer private val rewindBuffer: Cache,
     private val downloadHeaders: DownloadRequestHeaderStore,
     private val deviceDecoders: DeviceDecoders,
     private val streamDataGuard: StreamDataGuard,
     private val appSettingsStore: AppSettingsStore
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var streamHasPlayed = false
+    private var reconnectAttempts = 0
+    private var reconnectJob: Job? = null
 
     /** Headers the current stream needs (Referer, Origin...). Applied to every request it makes. */
     @Volatile
     private var requestHeaders: Map<String, String> = emptyMap()
+    @Volatile private var bufferSessionId = UUID.randomUUID().toString()
 
     private val _nowPlaying = MutableStateFlow<NowPlaying?>(null)
     val nowPlaying: StateFlow<NowPlaying?> = _nowPlaying.asStateFlow()
@@ -176,10 +214,62 @@ class PlaybackSession @Inject constructor(
     private var lastSavedPositionMs = -1L
     private var completionRecordedFor: String? = null
 
-        private var localPlayerCreated = false
+    /** The phone's player once built; read it through [player]. */
+    private var localPlayer: ExoPlayer? = null
+    private var localPlayerCreated = false
+    private var shaderStageInstalled = true
+    private val supportsInterpolation by lazy { SmoothMotion.isSupported(context) }
+    private val _nativeHdr = MutableStateFlow(false)
+    val nativeHdr = _nativeHdr.asStateFlow()
+
+    /**
+     * Set when shaders were turned on while the player in use has no shader stage. The player is
+     * rebuilt with one as soon as nothing is loaded in it ([addShaderStageWhenIdle]), or at once
+     * when the change came from the player screen ([addShaderStageNow]).
+     */
+    private var shaderStageRebuildPending = false
+
+    /**
+     * False while the player in use was built without the shader stage: a look turned on outside
+     * the player screen then waits until the current playback ends.
+     */
+    val shadersApplyNow: Boolean get() = !localPlayerCreated || shaderStageInstalled
+
+    private val _playerGeneration = MutableStateFlow(0)
+
+    /**
+     * Bumped when [player] is replaced by a new instance. The player screen keys its video view on
+     * it, so it attaches to the new player the way it does after a source switch.
+     */
+    val playerGeneration: StateFlow<Int> = _playerGeneration.asStateFlow()
 
     var smoothMotion: SmoothMotion? = null
         private set
+
+    /**
+     * The live look on the video picture. The stage in the effect graph reads it once per frame, so
+     * a change is on screen immediately; the panel's sliders write here while a finger is down and
+     * only the release is stored.
+     */
+    val videoShaderControl = VideoShaderControl().apply {
+        settings = appSettingsStore.current.videoShaders
+    }
+
+    private val _videoShaders = MutableStateFlow(appSettingsStore.current.videoShaders)
+
+    /** What the shader stage is drawing from: the switch, the preset and the picture sliders. */
+    val videoShaders: StateFlow<VideoShaderCustomization> = _videoShaders.asStateFlow()
+
+    private val _videoShaderHidden = MutableStateFlow(false)
+
+    /**
+     * Whether the player's quick toggle has taken the look off the picture to compare it with the
+     * original. Nothing is stored: the chosen look and its sliders stay as they are, and the look
+     * comes back with the next change to it or the next title.
+     */
+    val videoShaderHidden: StateFlow<Boolean> = _videoShaderHidden.asStateFlow()
+
+    private var shaderRedrawJob: Job? = null
 
     private val volumeBooster = VolumeBooster()
 
@@ -193,6 +283,7 @@ class PlaybackSession @Inject constructor(
                 smoothMotion?.enabled = settings.smoothMotionEnabled
                 smoothMotion?.maxFps = settings.smoothMotionMaxFps
                 volumeBooster.setBoostPercentage(settings.volumeBoostPercent)
+                applyVideoShaders(settings.videoShaders)
             }
         }
         // Saves progress every few seconds, and remembers where the TV is (its state is gone once
@@ -214,10 +305,176 @@ class PlaybackSession @Inject constructor(
         }
     }
 
-    /** Created on first use, on the main thread, by whichever surface shows video first. */
-    val player: ExoPlayer by lazy { buildPlayer().also { localPlayerCreated = true } }
+    /**
+     * Puts [settings] on the picture without storing them: a slider mid-drag, which is judged by
+     * watching and stored once, when the finger lifts.
+     */
+    fun previewVideoShaders(settings: VideoShaderCustomization) = applyVideoShaders(settings)
+
+    fun setVideoShaders(settings: VideoShaderCustomization) {
+        applyVideoShaders(settings)
+        appSettingsStore.setVideoShaders(settings)
+    }
+
+    /** Takes the look off the picture, or puts it back, without changing what is chosen. */
+    fun setVideoShaderHidden(hidden: Boolean) {
+        if (hidden == _videoShaderHidden.value) return
+        _videoShaderHidden.value = hidden
+        drawVideoShaders()
+    }
+
+    private fun applyVideoShaders(settings: VideoShaderCustomization) {
+        if (settings == _videoShaders.value) return
+        _videoShaders.value = settings
+        // A change to the look is made to be seen.
+        _videoShaderHidden.value = false
+        drawVideoShaders()
+        addShaderStageWhenIdle()
+    }
+
+    /**
+     * Gives a player built without the shader stage one, once shaders are switched on.
+     *
+     * Media3 settles whether video goes through the effect graph on the renderer's first enable and
+     * never revisits it, so adding the stage means a new player. Built here only while nothing is
+     * loaded (no title, not casting, an empty playlist): every screen that shows video reads
+     * [player] afresh when it opens, and the media session is moved to the new one. With something
+     * loaded the rebuild waits for [stop], which ends the session, unless the player screen asks
+     * for it at once ([addShaderStageNow]).
+     */
+    private fun addShaderStageWhenIdle() {
+        val current = localPlayer
+        if (current == null || _nativeHdr.value || shaderStageInstalled || !_videoShaders.value.masterEnabled) {
+            shaderStageRebuildPending = false
+            return
+        }
+        if (_nowPlaying.value != null || castConnected || current.mediaItemCount > 0) {
+            shaderStageRebuildPending = true
+            return
+        }
+        shaderStageRebuildPending = false
+        shaderRedrawJob?.cancel()
+        reconnectJob?.cancel()
+        // One SmoothMotion per player, released before its player.
+        smoothMotion?.release()
+        smoothMotion = null
+        localPlayer = null
+        localPlayerCreated = false
+        player // builds the new one and hands it to the media session
+        current.release()
+        _playerGeneration.value++
+    }
+
+    /**
+     * Gives the player the shader stage while a title plays, for a look chosen in the player.
+     *
+     * Only the player screen calls this: it keys its video view on [playerGeneration] and attaches
+     * to the new player as it does after a source switch. The new player takes the old one's items,
+     * position, play state, track choices and speed, and is prepared before the screen sees it, so
+     * the screen finds its stream already loaded and does not reset it. The old player is paused
+     * rather than released at once: the screen's video view still holds it and reads its position
+     * as it goes, so it and its SmoothMotion are released a moment later. Not while casting, where
+     * the phone's player is idle anyway and is rebuilt when the session ends.
+     */
+    fun addShaderStageNow() {
+        if (_nativeHdr.value || shaderStageInstalled || !_videoShaders.value.masterEnabled || castConnected) return
+        replacePlayer()
+    }
+
+    private fun replacePlayer() {
+        val old = localPlayer ?: return
+        shaderStageRebuildPending = false
+        shaderRedrawJob?.cancel()
+        reconnectJob?.cancel()
+
+        val items = (0 until old.mediaItemCount).map(old::getMediaItemAt)
+        val index = old.currentMediaItemIndex
+        val position = old.currentPosition.coerceAtLeast(0L)
+        val playWhenReady = old.playWhenReady
+        val trackParameters = old.trackSelectionParameters
+        val playbackParameters = old.playbackParameters
+        val volume = old.volume
+        val repeatMode = old.repeatMode
+        val seekParameters = old.seekParameters
+        // Freeze the outgoing decoder while its view detaches.
+        old.pause()
+        old.stop()
+
+        val oldSmoothMotion = smoothMotion
+        smoothMotion = null
+        localPlayer = null
+        localPlayerCreated = false
+        val fresh = player // builds the new one and hands it to the media session
+        fresh.trackSelectionParameters = trackParameters
+        fresh.playbackParameters = playbackParameters
+        fresh.volume = volume
+        fresh.repeatMode = repeatMode
+        fresh.setSeekParameters(seekParameters)
+        if (items.isNotEmpty()) {
+            fresh.setMediaItems(items, index, position)
+            fresh.playWhenReady = playWhenReady
+            fresh.prepare()
+        } else {
+            fresh.playWhenReady = playWhenReady
+        }
+        _playerGeneration.value++
+
+        scope.launch {
+            delay(OLD_PLAYER_RELEASE_DELAY_MS)
+            // One SmoothMotion per player, released before its player.
+            oldSmoothMotion?.release()
+            old.release()
+        }
+    }
+
+    private fun drawVideoShaders() {
+        val settings = _videoShaders.value
+        videoShaderControl.settings = if (_videoShaderHidden.value) settings.copy(masterEnabled = false) else settings
+        // A paused player draws nothing new, so a look changed while it is paused would wait for Play.
+        redrawPausedFrame()
+    }
+
+    /**
+     * Asks a paused player for a fresh frame through the effect graph.
+     *
+     * With a graph installed Media3 stops drawing once playback pauses, and a new look is not one of
+     * the events that makes it draw again: without this, choosing a preset over a paused video shows
+     * nothing until Play, and entering fullscreen while paused leaves the frame at the size the last
+     * surface had. Media3's own redraw needs a replayable frame cache that playback never builds
+     * [verified September 2026 against the 1.11.0 bytecode], so an exact seek to where playback
+     * already is renders the frame afresh without moving it. Settled first, because a surface
+     * hand-off reports sizes in a burst.
+     */
+    private fun redrawPausedFrame() {
+        if (!localPlayerCreated) return
+        shaderRedrawJob?.cancel()
+        shaderRedrawJob = scope.launch {
+            delay(GRAPH_REDRAW_SETTLE_MS)
+            val current = player
+            if (current.isPlaying || current.playbackState != Player.STATE_READY ||
+                current.isCurrentMediaItemLive
+            ) {
+                return@launch
+            }
+            val previousSeekParameters = current.seekParameters
+            current.setSeekParameters(SeekParameters.EXACT)
+            current.seekTo(current.currentPosition)
+            current.setSeekParameters(previousSeekParameters)
+        }
+    }
 
     // region Media session (notification, lock screen, headset buttons)
+
+    /**
+     * Created on first use, on the main thread, by whichever surface shows video first. Replaced
+     * only to add the shader stage, and only while nothing is loaded ([addShaderStageWhenIdle]).
+     */
+    val player: ExoPlayer
+        get() = localPlayer ?: buildPlayer().also { built ->
+            localPlayer = built
+            localPlayerCreated = true
+            mediaSessionInstance?.player = built
+        }
 
     private var mediaSessionInstance: MediaSession? = null
 
@@ -305,17 +562,16 @@ class PlaybackSession @Inject constructor(
         val cap = heightCap()
         player.trackSelectionParameters = player.trackSelectionParameters
             .buildUpon()
-            .setMaxVideoSize(Int.MAX_VALUE, if (cap != Int.MAX_VALUE) cap else Int.MAX_VALUE)
+            .setMaxVideoSize(Int.MAX_VALUE, if (cap > 0) cap else Int.MAX_VALUE)
             .build()
     }
 
     /**
      * Tallest rendition allowed right now.
      *
-     * The stricter of the two caps wins: [AppSettings.streamMaxHeight] applies on every network
-     * (it is why playback no longer starts on a 4K rendition without being asked), and
-     * [AppSettings.meteredMaxHeight] applies on top of it while on mobile data. Either being 0
-     * means "no limit", so a source with only 4K still plays rather than refusing to start.
+     * The stricter of the two caps wins: [AppSettings.streamMaxHeight] applies on every network,
+     * and [AppSettings.meteredMaxHeight] applies on top of it while on mobile data. Either being 0
+     * means "no limit".
      */
     fun heightCap(): Int {
         val always = appSettingsStore.current.streamMaxHeight
@@ -371,6 +627,15 @@ class PlaybackSession @Inject constructor(
     private val _castSubtitles = MutableStateFlow(CastSubtitles())
     val castSubtitles: StateFlow<CastSubtitles> = _castSubtitles.asStateFlow()
 
+    private val _castStreamOptions = MutableStateFlow(CastStreamOptions())
+    val castStreamOptions: StateFlow<CastStreamOptions> = _castStreamOptions.asStateFlow()
+
+    /**
+     * The quality and audio the TV plays: taken from the phone's player when casting starts, then
+     * changed from the casting screen. Kept across episodes and sources for the whole session.
+     */
+    private var castSelection = HlsSelection()
+
     /** What was last sent to the receiver (NowPlaying.key and source URL). */
     private var castRequestedKey: String? = null
     private var castRequestedUri: String? = null
@@ -402,6 +667,7 @@ class PlaybackSession @Inject constructor(
     // endregion
 
     fun setRequestHeaders(headers: Map<String, String>) {
+        bufferSessionId = UUID.randomUUID().toString()
         requestHeaders = headers
     }
 
@@ -412,6 +678,7 @@ class PlaybackSession @Inject constructor(
             lastSavedPositionMs = -1L
             completionRecordedFor = null
             endedBySleepTimer = false
+            setVideoShaderHidden(false)
         }
         _nowPlaying.value = nowPlaying
         refreshSessionActivity()
@@ -449,6 +716,7 @@ class PlaybackSession @Inject constructor(
 
     /** Ends the session: saves where the user stopped and unloads the stream (on the TV too). */
     fun stop() {
+        reconnectJob?.cancel()
         setSleepTimer(null)
         recordProgress(force = true)
         if (castConnected) {
@@ -459,6 +727,7 @@ class PlaybackSession @Inject constructor(
             castRequestedUri = null
             castLoadedTracks = emptyMap()
             _castSubtitles.value = CastSubtitles()
+            _castStreamOptions.value = CastStreamOptions()
             _castLoading.value = false
             _castError.value = null
         }
@@ -469,6 +738,12 @@ class PlaybackSession @Inject constructor(
         volumeBooster.release()
         _nowPlaying.value = null
         requestHeaders = emptyMap()
+        bufferSessionId = UUID.randomUUID().toString()
+        if (_nativeHdr.value) {
+            _nativeHdr.value = false
+            if (supportsInterpolation || _videoShaders.value.masterEnabled) replacePlayer()
+        }
+        if (shaderStageRebuildPending) addShaderStageWhenIdle()
     }
 
     // region Casting
@@ -550,6 +825,22 @@ class PlaybackSession @Inject constructor(
     /** Tries the current stream on the TV again, from where it was. */
     fun retryCast() = reloadOnCast(forcedSubtitleId = _castSubtitles.value.activeId)
 
+    /** Plays [height] on the TV (0 for automatic, inside the data cap). */
+    fun selectCastQuality(height: Int) {
+        castSelection = castSelection.copy(
+            height = height.coerceAtLeast(0),
+            maxHeight = heightCap().takeIf { it != Int.MAX_VALUE } ?: 0
+        )
+        reloadOnCast(forcedSubtitleId = _castSubtitles.value.activeId)
+    }
+
+    /** Plays the audio rendition [id] (a [CastAudioOption.id]) on the TV. */
+    fun selectCastAudio(id: String) {
+        val option = _castStreamOptions.value.audios.firstOrNull { it.id == id } ?: return
+        castSelection = castSelection.copy(audioLanguage = option.language, audioName = option.name)
+        reloadOnCast(forcedSubtitleId = _castSubtitles.value.activeId)
+    }
+
     private fun currentCastSession(): CastSession? =
         runCatching { castContext?.sessionManager?.currentCastSession }.getOrNull()
 
@@ -579,14 +870,19 @@ class PlaybackSession @Inject constructor(
             return
         }
         val position = if (localPlayerCreated) player.currentPosition else item.startPositionMs
+        castSelection = localSelection()
         if (localPlayerCreated) {
             player.pause()
             // Keep the item (to resume locally later) but stop buffering it.
             player.stop()
         }
         val remote = castPlayer
-        if (remote?.currentMediaItem?.mediaId == item.key && castRequestedUri == item.mediaUri) {
-            // Rejoined a session already playing this: keep going.
+        val remoteItem = remote?.currentMediaItem
+        val sameStreamOnTv = remoteItem?.mediaId == item.key &&
+            remoteItem?.mediaMetadata?.extras?.getString(EXTRA_SOURCE_URI) == item.mediaUri
+        if (sameStreamOnTv) {
+            // Rejoined a session already playing this stream: keep going. A different server
+            // picked on the phone meanwhile falls through and is loaded instead.
             castRequestedKey = item.key
             castRequestedUri = item.mediaUri
             return
@@ -602,6 +898,8 @@ class PlaybackSession @Inject constructor(
         castRequestedUri = null
         castLoadedTracks = emptyMap()
         _castSubtitles.value = CastSubtitles(activeId = null)
+        _castStreamOptions.value = CastStreamOptions()
+        castSelection = HlsSelection()
         _castLoading.value = false
         _castError.value = null
         refreshCastStatus()
@@ -646,16 +944,19 @@ class PlaybackSession @Inject constructor(
         val headers = headersFor(item)
         val subtitles = pickCastSubtitles(forcedSubtitleId)
         val receiver = currentCastSession()?.castDevice?.inetAddress
+        // A download holds one rendition: let the receiver play what is there.
+        val selection = castSelection.takeIf { item.downloadId == null }
         castLoadJob?.cancel()
         castLoadJob = scope.launch {
             val built = withContext(Dispatchers.IO) {
-                runCatching { buildCastItem(item, headers, subtitles.first, subtitles.second, receiver) }
+                runCatching { buildCastItem(item, headers, subtitles.first, subtitles.second, receiver, selection) }
             }
             if (!castConnected || castRequestedKey != item.key) return@launch
-            built.onSuccess { (mediaItem, tracks) ->
+            built.onSuccess { (mediaItem, tracks, probe) ->
                 castLoadedTracks = tracks
                 _castSubtitles.value = _castSubtitles.value.copy(activeId = subtitles.second?.takeIf { it in tracks })
                 updateCastSubtitleOptions()
+                _castStreamOptions.value = if (selection != null) streamOptions(probe, selection) else CastStreamOptions()
                 remote.setMediaItem(mediaItem, startPositionMs.coerceAtLeast(0L))
                 remote.playWhenReady = true
                 remote.prepare()
@@ -694,20 +995,76 @@ class PlaybackSession @Inject constructor(
         _castSubtitles.value = _castSubtitles.value.copy(options = options)
     }
 
+    /**
+     * The quality and audio the phone's player is on: a quality picked by hand (the player pins
+     * its minimum size to it) or automatic under the ceiling it has, and the audio it plays, else
+     * the audio language the user prefers. Picking Auto on the phone clears its ceiling; the quality
+     * cap from Settings still applies then, as it does when Auto is picked on the casting screen.
+     */
+    private fun localSelection(): HlsSelection {
+        if (!localPlayerCreated) return HlsSelection(maxHeight = heightCap().takeIf { it != Int.MAX_VALUE } ?: 0)
+        val parameters = player.trackSelectionParameters
+        val pinnedHeight = parameters.minVideoHeight.takeIf { it in 1 until Int.MAX_VALUE } ?: 0
+        val ceiling = parameters.maxVideoHeight.takeIf { it in 1 until Int.MAX_VALUE }
+            ?: heightCap().takeIf { it != Int.MAX_VALUE }
+            ?: 0
+        val audio = player.audioFormat
+        return HlsSelection(
+            height = pinnedHeight,
+            maxHeight = ceiling,
+            audioLanguage = audio?.language ?: parameters.preferredAudioLanguages.firstOrNull(),
+            audioName = audio?.label
+        )
+    }
+
+    private fun streamOptions(probe: CastMediaProxy.StreamProbe, selection: HlsSelection): CastStreamOptions {
+        val audios = probe.audioRenditions.mapIndexed { index, rendition ->
+            CastAudioOption(
+                id = "${rendition.language.orEmpty()}|${rendition.name.orEmpty()}",
+                label = audioLabel(rendition, index),
+                name = rendition.name,
+                language = rendition.language
+            )
+        }
+        val chosen = HlsRenditionSelector.pickAudio(probe.audioRenditions, selection)
+        return CastStreamOptions(
+            qualities = probe.heights,
+            selectedHeight = HlsRenditionSelector.resolveHeight(probe.heights, selection),
+            audios = audios,
+            selectedAudioId = chosen?.let { "${it.language.orEmpty()}|${it.name.orEmpty()}" }
+                ?: audios.firstOrNull()?.id?.takeIf { audios.size == 1 }
+        )
+    }
+
+    private fun audioLabel(rendition: HlsAudioRendition, index: Int): String {
+        val name = rendition.name?.takeIf { it.any(Char::isLetter) }
+        val language = rendition.language
+            ?.let { Locale.forLanguageTag(it.replace('_', '-')).getDisplayLanguage(Locale.getDefault()) }
+            ?.takeIf { it.isNotBlank() && !it.equals(rendition.language, ignoreCase = true) }
+        return name ?: language ?: context.getString(R.string.track_number, index + 1)
+    }
+
+    private data class CastBuild(
+        val mediaItem: MediaItem,
+        val tracks: Map<String, Long>,
+        val probe: CastMediaProxy.StreamProbe
+    )
+
     /** Blocking: probes the stream and builds proxied URLs. Runs on the IO dispatcher. */
     private fun buildCastItem(
         item: NowPlaying,
         headers: Map<String, String>,
         subtitles: List<SubtitleDto>,
         activeSubtitleId: String?,
-        receiver: InetAddress?
-    ): Pair<MediaItem, Map<String, Long>> {
-        val url = castProxy.mediaUrl(item.mediaUri, headers, receiver)
+        receiver: InetAddress?,
+        selection: HlsSelection?
+    ): CastBuild {
+        val url = castProxy.mediaUrl(item.mediaUri, headers, receiver, selection)
             ?: throw IOException(context.getString(R.string.player_cast_same_wifi))
-        val probe = castProxy.probe(item.mediaUri, headers)
+        val probe = castProxy.probe(item.mediaUri, headers, selection)
         val tracks = linkedMapOf<String, Long>()
         val configurations = subtitles.mapNotNull { subtitle ->
-            val subtitleUrl = castProxy.subtitleUrl(subtitle.url, headers, receiver) ?: return@mapNotNull null
+            val subtitleUrl = castProxy.subtitleUrl(subtitle.url, headers, receiver, subtitle.language) ?: return@mapNotNull null
             tracks[subtitle.id] = tracks.size + 1L
             MediaItem.SubtitleConfiguration.Builder(Uri.parse(subtitleUrl))
                 .setMimeType("text/vtt")
@@ -755,7 +1112,7 @@ class PlaybackSession @Inject constructor(
             .setMediaMetadata(metadata)
             .setSubtitleConfigurations(configurations)
             .build()
-        return mediaItem to tracks
+        return CastBuild(mediaItem, tracks, probe)
     }
 
     /** After an app restart the TV may still be playing: rebuild what's playing from its extras. */
@@ -849,11 +1206,61 @@ class PlaybackSession @Inject constructor(
 
     // endregion
 
+    /**
+     * True while a stream that was playing is being reconnected after its connection dropped. A
+     * link that never played is not given this: that is a dead source, and failing over is the cure.
+     * The player keeps its position in the error state, so prepare() carries on from the same spot.
+     */
+    val isRecoveringFromNetworkDrop: Boolean
+        get() = reconnectJob?.isActive == true
+
+    private fun PlaybackException.isConnectionDrop(): Boolean = when (errorCode) {
+        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
+        PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT,
+        PlaybackException.ERROR_CODE_TIMEOUT -> true
+        else -> false
+    }
+
+    private fun updateOutput(player: ExoPlayer, hdr: Boolean) {
+        val media = player.currentMediaItem ?: return
+        // Let the track event finish before detaching its renderer or changing session ownership.
+        scope.launch(Dispatchers.Main) {
+            if (player !== localPlayer || player.currentMediaItem !== media || castConnected || _nativeHdr.value == hdr) {
+                return@launch
+            }
+            _nativeHdr.value = hdr
+            val needsEffects = !hdr && (supportsInterpolation || _videoShaders.value.masterEnabled)
+            if (shaderStageInstalled != needsEffects) replacePlayer()
+        }
+    }
+
     private fun buildPlayer(): ExoPlayer {
         val http = DefaultHttpDataSource.Factory()
             .setUserAgent(BROWSER_USER_AGENT)
             .setAllowCrossProtocolRedirects(true)
-        val upstream = ResolvingDataSource.Factory(DefaultDataSource.Factory(context, http)) { spec ->
+        val network = DataSource.Factory {
+            http.createDataSource().apply {
+                addTransferListener(object : TransferListener {
+                    override fun onTransferInitializing(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
+                    override fun onTransferStart(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
+                    override fun onTransferEnd(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
+
+                    override fun onBytesTransferred(
+                        source: DataSource, dataSpec: DataSpec, isNetwork: Boolean, bytesTransferred: Int
+                    ) {
+                        if (isNetwork) streamDataGuard.addBytesLoaded(bytesTransferred.toLong())
+                    }
+                })
+            }
+        }
+        val rewind = CacheDataSource.Factory()
+            .setCache(rewindBuffer)
+            .setUpstreamDataSourceFactory(network)
+            .setFlags(CacheDataSource.FLAG_IGNORE_CACHE_ON_ERROR)
+        val playbackHttp = DataSource.Factory {
+            RewindDataSource(network.createDataSource(), rewind.createDataSource()) { bufferSessionId }
+        }
+        val upstream = ResolvingDataSource.Factory(DefaultDataSource.Factory(context, playbackHttp)) { spec ->
             spec.withAdditionalHeaders(requestHeaders)
         }
         // Downloads live in this cache, so offline copies play without a connection.
@@ -884,46 +1291,91 @@ class PlaybackSession @Inject constructor(
             )
             .setTrackSelector(trackSelector)
             .build()
-        smoothMotion = SmoothMotion.install(
+        // Media3 picks the effect pipeline once, on the first prepare. Where Smooth motion runs the
+        // pipeline exists anyway and the shader stage costs one copy pass; elsewhere the pipeline
+        // alone makes every video slow to start and stutter, so it is only added while shaders are
+        // switched on. That is the switch, not whether a look is chosen: with the switch on the
+        // player panel's looks must apply on the spot, including the first one after a restart.
+        shaderStageInstalled = !_nativeHdr.value && (supportsInterpolation || _videoShaders.value.masterEnabled)
+        smoothMotion = if (!shaderStageInstalled) null else SmoothMotion.install(
             basePlayer,
             context,
             SmoothMotionConfig(
                 enabled = appSettingsStore.current.smoothMotionEnabled,
                 maxFps = appSettingsStore.current.smoothMotionMaxFps
-            )
+            ),
+            // The shader stage runs before interpolation, so a look is drawn from the frames the
+            // source sent and Smooth motion interpolates the result. It stays in the graph when the
+            // switch is off and copies each frame, as Smooth motion itself does, which is what lets
+            // the switch in Settings and the panel act on a player that is already open - this
+            // app's player is built once and kept for the life of the process.
+            otherEffects = listOf(VideoShaderEffect(videoShaderControl))
         )
         volumeBooster.setBoostPercentage(appSettingsStore.current.volumeBoostPercent)
         volumeBooster.attachSession(basePlayer.audioSessionId)
         return basePlayer.apply {
                 playWhenReady = true
-                applyNetworkConstraints()                // Debug builds log load errors, format switches and dropped frames under "EventLogger".
+                applyNetworkConstraints()
+                // Debug builds log load errors, format switches and dropped frames under "EventLogger".
                 if (BuildConfig.DEBUG) addAnalyticsListener(EventLogger())
                 addAnalyticsListener(object : AnalyticsListener {
                     override fun onAudioSessionIdChanged(
                         eventTime: AnalyticsListener.EventTime,
                         audioSessionId: Int
                     ) {
-                        volumeBooster.attachSession(audioSessionId)
+                        if (basePlayer === localPlayer) volumeBooster.attachSession(audioSessionId)
                     }
 
-                    override fun onLoadCompleted(
+                    override fun onVideoInputFormatChanged(
                         eventTime: AnalyticsListener.EventTime,
-                        loadEventInfo: LoadEventInfo,
-                        mediaLoadData: androidx.media3.exoplayer.source.MediaLoadData
+                        format: Format,
+                        decoderReuseEvaluation: DecoderReuseEvaluation?
                     ) {
-                        streamDataGuard.addBytesLoaded(loadEventInfo.bytesLoaded)
+                        if (eventTime.mediaPeriodId != eventTime.currentMediaPeriodId) return
+                        if (basePlayer.currentTracks.selectedVideoRanges().size > 1) {
+                            updateOutput(basePlayer, format.requiresHdrOutput())
+                        }
                     }
+
                 })
                 addListener(object : Player.Listener {
+                    override fun onTracksChanged(tracks: Tracks) {
+                        tracks.selectedVideoRanges().singleOrNull()?.let { updateOutput(basePlayer, it) }
+                    }
+
                     override fun onIsPlayingChanged(isPlaying: Boolean) {
-                        if (castConnected) return
+                        if (basePlayer !== localPlayer || castConnected) return
                         _isPlaying.value = isPlaying
                         if (!isPlaying) recordProgress(force = true)
-                        if (isPlaying) startPlaybackService()
+                        if (isPlaying) {
+                            streamHasPlayed = true
+                            reconnectAttempts = 0
+                            startPlaybackService()
+                        }
+                    }
+
+                    override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                        if (basePlayer !== localPlayer) return
+                        streamHasPlayed = false
+                        reconnectAttempts = 0
+                        reconnectJob?.cancel()
+                    }
+
+                    // Registered before the screen's listener, so a drop being ridden out is known
+                    // by the time the screen decides whether this source has failed.
+                    override fun onPlayerError(error: PlaybackException) {
+                        if (basePlayer !== localPlayer || castConnected || !streamHasPlayed || !error.isConnectionDrop()) return
+                        if (reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) return
+                        reconnectAttempts++
+                        val wait = RECONNECT_STEP_MS * reconnectAttempts
+                        reconnectJob = scope.launch {
+                            delay(wait)
+                            if (playerError != null) prepare()
+                        }
                     }
 
                     override fun onPlaybackStateChanged(playbackState: Int) {
-                        if (castConnected) return
+                        if (basePlayer !== localPlayer || castConnected) return
                         if (playbackState == Player.STATE_READY) {
                             volumeBooster.attachSession(audioSessionId)
                         }
@@ -968,6 +1420,11 @@ class PlaybackSession @Inject constructor(
 
     private fun saveProgress(item: NowPlaying, position: Long, duration: Long, force: Boolean) {
         if (position < WatchProgress.MIN_SAVED_POSITION_MS) return
+        // An imported file is not a title: it would show up in Continue Watching and History with
+        // nothing to open.
+        if (item.mediaType == LOCAL_MEDIA_TYPE) return
+        // Watch history is paused: nothing is recorded, so nothing is queued next either.
+        if (appSettingsStore.current.pauseWatchHistory) return
 
         val key = item.key
         val completed = position.toFloat() / duration >= WatchProgress.COMPLETION_FRACTION
@@ -1025,7 +1482,14 @@ class PlaybackSession @Inject constructor(
         val sessionLock = Any()
         const val TAG = "PlaybackSession"
         const val PROGRESS_TICK_MS = 1_000L
+        const val MAX_RECONNECT_ATTEMPTS = 3
+        const val RECONNECT_STEP_MS = 3_000L
         const val PROGRESS_SAVE_INTERVAL_MS = 10_000L
+        /** How long a surface change is given to settle before a paused frame is asked for again. */
+        const val GRAPH_REDRAW_SETTLE_MS = 250L
+
+        /** How long a player replaced mid-playback is kept for the views still detaching from it. */
+        const val OLD_PLAYER_RELEASE_DELAY_MS = 2_000L
         const val VOLUME_STEP = 0.05
         /** Receivers load every track with the media; keep the list short. */
         const val MAX_CAST_SUBTITLES = 12

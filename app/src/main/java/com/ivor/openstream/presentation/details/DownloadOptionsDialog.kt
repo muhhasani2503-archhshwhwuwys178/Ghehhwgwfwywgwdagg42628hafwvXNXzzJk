@@ -35,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,7 +43,7 @@ import androidx.compose.ui.unit.dp
 import com.ivor.openstream.R
 import com.ivor.openstream.domain.model.StreamQuality
 import com.ivor.openstream.domain.model.VideoServer
-import com.ivor.openstream.presentation.player.sourceSummary
+import com.ivor.openstream.presentation.player.sourceDetails
 import com.ivor.openstream.ui.theme.ExpressiveShapes
 
 /**
@@ -70,8 +71,9 @@ fun DownloadOptionsSheet(
         qualityFilter == null || it.quality.name == qualityFilter
     }
     val subtitle = when {
-        state.isBatch -> stringResource(
-            R.string.dl_batch_count,
+        state.isBatch -> pluralStringResource(
+            R.plurals.dl_batch_count,
+            state.episodes.size,
             state.episodes.size
         ).let { "${state.title} · $it" }
         state.episodeLabel != null -> "${state.title} · ${state.episodeLabel}"
@@ -183,7 +185,7 @@ fun DownloadOptionsSheet(
                         colors = ListItemDefaults.segmentedColors(),
                         supportingContent = {
                             Text(
-                                "${server.providerName} · ${server.sourceSummary(context)}",
+                                server.sourceDetails(context),
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                                 style = MaterialTheme.typography.bodySmall

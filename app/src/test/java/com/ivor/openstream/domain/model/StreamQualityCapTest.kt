@@ -10,8 +10,8 @@ import org.junit.Test
  *
  * The bug this guards against: servers are ranked best-first, so an uncapped default always
  * landed on the 4K entry, and that is what a TV started playing before anyone touched a
- * setting. The cap has to work at both layers — server *selection* (this file) and ExoPlayer
- * *track selection* — and it has to keep admitting adaptive streams, which are labelled
+ * setting. The cap has to work at both layers ΓÇö server *selection* (this file) and ExoPlayer
+ * *track selection* ΓÇö and it has to keep admitting adaptive streams, which are labelled
  * "Auto" but can render at any height.
  */
 class StreamQualityCapTest {

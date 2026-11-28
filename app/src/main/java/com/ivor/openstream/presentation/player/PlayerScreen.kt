@@ -1,5 +1,6 @@
 package com.ivor.openstream.presentation.player
 
+import com.ivor.openstream.ui.theme.onScrim
 import com.ivor.openstream.presentation.lists.AddToListSheet
 import com.ivor.openstream.presentation.player.components.PlayerInfoSections
 import androidx.compose.ui.unit.min
@@ -39,6 +40,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
@@ -70,6 +72,11 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
+import com.ivor.openstream.presentation.tv.TvButton
+import com.ivor.openstream.presentation.tv.TvOutlinedButton
+import com.ivor.openstream.presentation.tv.TV_BACKDROP_BASE
+import com.ivor.openstream.presentation.tv.TvPlayerLoading
+import com.ivor.openstream.presentation.tv.TvPlayerLoadingStatus
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
@@ -78,7 +85,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -128,6 +134,12 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import com.ivor.openstream.ui.theme.ExpressiveShapes
 import androidx.compose.runtime.key
 
+/**
+ * How far into a title a resume has to be before the chip offers to start over. A few seconds in is
+ * not a decision the viewer made, and a chip for it would only be in the way.
+ */
+private const val RESUME_CHIP_MIN_MS = 15_000L
+
 @androidx.annotation.OptIn(UnstableApi::class)
 @kotlin.OptIn(ExperimentalMaterial3ExpressiveApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -156,6 +168,10 @@ fun PlayerScreen(
     val mediaDetails by viewModel.mediaDetails.collectAsState()
     val currentEpisode by viewModel.currentEpisode.collectAsState()
     val captionSettings by viewModel.captionSettings.collectAsState()
+    val videoShaders by viewModel.videoShaders.collectAsState()
+    val videoShaderHidden by viewModel.videoShaderHidden.collectAsState()
+    val nativeHdr by viewModel.nativeHdr.collectAsState()
+    val playerGeneration by viewModel.playerGeneration.collectAsState()
     val serversState by viewModel.serversState.collectAsState()
     val activeServer by viewModel.activeServer.collectAsState()
     val currentDownload by viewModel.currentDownload.collectAsState()
@@ -176,16 +192,24 @@ fun PlayerScreen(
     val castError by viewModel.castError.collectAsState()
     val castLoading by viewModel.castLoading.collectAsState()
     val castSubtitles by viewModel.castSubtitles.collectAsState()
+    val castStreamOptions by viewModel.castStreamOptions.collectAsState()
     val isCasting = castStatus.isCasting
     var showCastSheet by remember { mutableStateOf(false) }
     val enterPictureInPicture = rememberEnterPictureInPicture()
 
     val isLocalOrDownloaded = downloadId != null || localMediaId != null
     var localVideoUrl by rememberSaveable { mutableStateOf<String?>(null) }
+    var downloadMimeType by rememberSaveable { mutableStateOf<String?>(null) }
     var isResolvingLocalUri by remember { mutableStateOf(isLocalOrDownloaded) }
     var showServerPicker by rememberSaveable { mutableStateOf(false) }
     var resumePositionMs by rememberSaveable(tmdbId, season, episode, downloadId, localMediaId) {
         mutableLongStateOf(0L)
+    }
+    // The position this session actually resumed from, for the chip that offers to start over. Not
+    // saveable on purpose: after a rotation the chip has had its chance, and the position itself is
+    // kept by [resumePositionMs].
+    var resumedFromMs by remember(tmdbId, season, episode, downloadId, localMediaId) {
+        mutableStateOf<Long?>(null)
     }
     var sessionPlaybackSpeed by rememberSaveable(tmdbId, season, episode, downloadId, localMediaId) {
         mutableFloatStateOf(viewModel.appSettings.value.defaultSpeed)
@@ -220,7 +244,10 @@ fun PlayerScreen(
 
     LaunchedEffect(startPositionMs) {
         val saved = startPositionMs ?: return@LaunchedEffect
-        if (resumePositionMs == 0L && saved > 0L) resumePositionMs = saved
+        if (resumePositionMs == 0L && saved > 0L) {
+            resumePositionMs = saved
+            if (saved >= RESUME_CHIP_MIN_MS) resumedFromMs = saved
+        }
     }
 
     // Fullscreen state
@@ -228,14 +255,16 @@ fun PlayerScreen(
     var isRotationLocked by rememberSaveable { mutableStateOf(false) }
     val isInPictureInPicture = rememberIsInPictureInPicture()
     // Picture-in-picture shows the bare video, exactly like fullscreen minus the chrome.
-    val isImmersive = isFullscreen || isInPictureInPicture
+    // A TV never shows the phone's info panel under the video, not even while a source is found.
+    val isImmersive = isFullscreen || isInPictureInPicture || tvControls
     var isVideoPlaying by remember { mutableStateOf(false) }
-    var togglePlaybackSignal by remember { mutableIntStateOf(0) }
 
     PictureInPictureEffect(
         enabled = videoUrl != null && !isCasting,
         isPlaying = isVideoPlaying,
-        onTogglePlayback = { togglePlaybackSignal++ },
+        onTogglePlayback = {
+            viewModel.player.playWhenReady = !viewModel.player.playWhenReady
+        },
         leftAction = appSettings.pipLeftAction,
         rightAction = appSettings.pipRightAction,
         seekStepSeconds = appSettings.seekStepSeconds,
@@ -273,6 +302,7 @@ fun PlayerScreen(
             if (downloadId != null) {
                 isResolvingLocalUri = true
                 val uri = viewModel.getPlaybackUri(downloadId)
+                downloadMimeType = viewModel.getPlaybackMimeType(downloadId)
                 if (uri != null) {
                     localVideoUrl = uri
                 }
@@ -368,16 +398,26 @@ fun PlayerScreen(
     }
 
     // On a TV the player opens immersive: a 10-foot screen has no use for the surrounding chrome.
-    LaunchedEffect(tvControls, videoUrl) {
-        if (tvControls && videoUrl != null && !isFullscreen) enterFullscreen()
+    LaunchedEffect(tvControls) {
+        if (tvControls && !isFullscreen) enterFullscreen()
     }
 
-    // Handle back press in fullscreen -- exit fullscreen instead of navigating back.
-    // A TV is always immersive, so it skips this and lets Back leave the player: the
-    // old behaviour swallowed the first press to "exit" a state it never left, which
-    // is what made the back button look stuck.
-    BackHandler(enabled = isFullscreen && !tvControls) {
+    DisposableEffect(activity, nativeHdr, isCasting) {
+        val window = activity?.window
+        val previous = window?.colorMode
+        if (nativeHdr && !isCasting) window?.colorMode = ActivityInfo.COLOR_MODE_HDR
+        onDispose {
+            if (window != null && previous != null && nativeHdr && !isCasting) window.colorMode = previous
+        }
+    }
+
+    // Handle back press in fullscreen -- exit fullscreen instead of navigating back
+    BackHandler(enabled = !tvControls && isFullscreen) {
         exitFullscreen()
+    }
+    // Android TV: closing an open source picker leaves the player.
+    BackHandler(enabled = tvControls && showServerPicker) {
+        showServerPicker = false
     }
 
     // Clean up on dispose
@@ -398,6 +438,12 @@ fun PlayerScreen(
         }
     }
 
+    LaunchedEffect(mediaType, tmdbId, season, episode, nextEpisode?.season, nextEpisode?.episode, isLocalOrDownloaded) {
+        if (!isLocalOrDownloaded) nextEpisode?.let { upcoming ->
+            viewModel.warmNextEpisode(mediaType, tmdbId, season, episode, upcoming)
+        }
+    }
+
     val onNextClick: (() -> Unit)? = nextEpisode?.let { target ->
         { onEpisodeClick(target.season, target.episode) }
     }
@@ -411,7 +457,62 @@ fun PlayerScreen(
         }
     }
     if (showDataWarning) {
-        AlertDialog(
+        if (tvControls) {
+            // TV: the same question as an in-place overlay with a focus ring on each
+            // answer, instead of an AlertDialog — a remote cannot dismiss a dialog
+            // window, and focus would be trapped behind the video surface.
+            val dataWarningTitle = stringResource(R.string.st_data_mobile_now)
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.65f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    shape = MaterialTheme.shapes.extraLarge,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier.widthIn(max = 520.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(28.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.DataUsage,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary
+                            )
+                            Text(dataWarningTitle, style = MaterialTheme.typography.headlineSmall)
+                        }
+                        Text(dataWarningMessage, style = MaterialTheme.typography.bodyMedium)
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            TvButton(onClick = {
+                                viewModel.markDataWarningAnswered()
+                                showDataWarning = false
+                            }) {
+                                Text(stringResource(R.string.action_continue_anyway))
+                            }
+                            TvOutlinedButton(onClick = {
+                                // Lower the ceiling for this playback and stop asking on this network.
+                                viewModel.markDataWarningAnswered()
+                                viewModel.setWarnBeforeMeteredStream(false)
+                                viewModel.capVideoHeight(480)
+                                showDataWarning = false
+                            }) {
+                                Text(stringResource(R.string.action_play_small, 480))
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            // Phone only (guarded above by the tvControls branch): an AlertDialog
+            // window works under touch, and a TV never reaches this branch.
+            AlertDialog(
             onDismissRequest = { viewModel.markDataWarningAnswered(); showDataWarning = false },
             icon = { Icon(Icons.Default.DataUsage, contentDescription = null) },
             title = { Text(stringResource(R.string.st_data_mobile_now)) },
@@ -432,6 +533,7 @@ fun PlayerScreen(
                 }) { Text(stringResource(R.string.action_play_small, 480)) }
             }
         )
+        }
     }
 
     val sourceActions = SourcesPageActions(
@@ -461,14 +563,17 @@ fun PlayerScreen(
             // the top-left corner with what's playing under it, and the queue in a column on the right.
             // Narrower ones stack everything under a full-width 16:9 video.
             // Expanded starts at 840.dp, matching the previous hand-rolled breakpoint exactly.
-            val wide = LocalWindowWidthClass.current == WindowWidthSizeClass.Expanded
+            // The window class can still say Expanded for a frame while this box is far smaller (the
+            // window growing back from picture-in-picture), so the box's own width must fit too;
+            // otherwise the queue column is wider than the box and the sizes below go negative.
+            val wide = LocalWindowWidthClass.current == WindowWidthSizeClass.Expanded && maxWidth >= 840.dp
             val sideBySide = !isImmersive && wide
             val gutter = if (wide) 16.dp else 0.dp
             val queueWidth = if (wide) (maxWidth * 0.32f).coerceIn(340.dp, 420.dp) else 0.dp
-            val columnWidth = maxWidth - queueWidth - gutter
+            val columnWidth = (maxWidth - queueWidth - gutter).coerceAtLeast(0.dp)
             val videoHeight = if (wide) {
                 // Leaves room under the video for the title and actions.
-                min((columnWidth - gutter) * 9f / 16f, maxHeight * 0.66f)
+                min((columnWidth - gutter) * 9f / 16f, maxHeight * 0.66f).coerceAtLeast(0.dp)
             } else {
                 // Tall tablets in portrait would otherwise give the video half the screen.
                 min(maxWidth * 9f / 16f, maxHeight * 0.45f)
@@ -514,13 +619,16 @@ fun PlayerScreen(
                         isLoading = castLoading,
                         error = castError,
                         subtitles = castSubtitles,
+                        streamOptions = castStreamOptions,
                         seekStepSeconds = appSettings.seekStepSeconds,
                         onSelectSubtitle = viewModel::selectCastSubtitle,
+                        onSelectQuality = viewModel::selectCastQuality,
+                        onSelectAudio = viewModel::selectCastAudio,
                         onRetry = viewModel::retryCast,
                         onChooseSource = { showServerPicker = true }.takeIf { !isLocalOrDownloaded },
                         onNextClick = onNextClick,
                         onBackClick = onBackClick,
-                        onCastClick = { showCastSheet = true },
+                        onCastClick = { showCastSheet = true }.takeIf { !tvControls },
                         onPlaybackEnded = {
                             val stoppedBySleepTimer = viewModel.consumeEndedBySleepTimer()
                             showUpNext = nextEpisode != null && appSettings.autoPlayNext && !stoppedBySleepTimer
@@ -529,13 +637,14 @@ fun PlayerScreen(
                         modifier = Modifier.fillMaxSize()
                     )
                 } else if (hasUrl && currentUrl != null) {
-                    key(activeServer?.id ?: currentUrl) {
+                    val localPlayer = remember(viewModel, playerGeneration) { viewModel.player }
+                    key(currentUrl) {
                         ExoPlayerView(
                             videoUrl = currentUrl,
                             title = playerTitle,
                             subtitle = playerSubtitle,
                             requestHeaders = activeServer?.headers.orEmpty(),
-                            exoPlayer = viewModel.player,
+                            exoPlayer = localPlayer,
                             smoothMotion = viewModel.smoothMotion,
                             applyRequestHeaders = viewModel::applyRequestHeaders,
                             isFullscreen = isFullscreen,
@@ -554,7 +663,7 @@ fun PlayerScreen(
                             },
                             sourceSummary = when {
                                 localMediaId != null || downloadId != null -> stringResource(R.string.dl_stored_device)
-                                else -> activeServer?.let { "${it.providerName} · ${it.sourceSummary(LocalContext.current)}" }
+                                else -> activeServer?.sourceDetails(LocalContext.current)
                             },
                             serversState = serversState,
                             canChangeSource = !isLocalOrDownloaded,
@@ -575,13 +684,14 @@ fun PlayerScreen(
                             // Times from the source itself beat AniSkip's crowd-sourced ones.
                             skipSegments = activeServer?.skipSegments?.takeIf { it.isNotEmpty() } ?: skipSegments,
                             showSkipButton = appSettings.showSkipButton,
+                            upNextVisible = showUpNext && nextEpisode != null,
                             episodes = if (mediaType == "movie") emptyList() else seasonEpisodes,
                             currentEpisodeNumber = episode,
                             episodeProgress = episodeProgress,
                             onEpisodeSelected = { picked -> onEpisodeClick(picked.seasonNumber, picked.episodeNumber) },
                             onIsPlayingChanged = { isVideoPlaying = it },
                             isInPictureInPicture = isInPictureInPicture,
-                            togglePlaybackSignal = togglePlaybackSignal,
+                            nativeHdr = nativeHdr,
                             initialPlaybackSpeed = sessionPlaybackSpeed,
                             onPlaybackSpeedChanged = { sessionPlaybackSpeed = it },
                             sourceActions = sourceActions,
@@ -598,19 +708,77 @@ fun PlayerScreen(
                                 }
                             },
                             onPlaybackReady = viewModel::onPlaybackReady,
-                            onCastClick = { showCastSheet = true }.takeIf { castStatus.supported },
+                            // TV: no cast sheet (a ModalBottomSheet a remote cannot operate);
+                            // casting starts on the phone, and ''play here'' is the TV answer.
+                            onCastClick = { showCastSheet = true }.takeIf { castStatus.supported && !tvControls },
                             onPictureInPictureClick = enterPictureInPicture,
                             loadSubtitleText = viewModel::loadSubtitleText,
                             keepPlayingInBackground = appSettings.keepPlayingInBackground,
                             volumeBoostPercent = appSettings.volumeBoostPercent,
                             onVolumeBoostChange = viewModel::setVolumeBoostPercent,
-                            onOpenExternalPlayer = { viewModel.openInExternalPlayer(context) },
+                            videoShaders = videoShaders,
+                            onPreviewVideoShaders = viewModel::previewVideoShaders,
+                            onVideoShadersChange = viewModel::setVideoShaders,
+                            videoShaderHidden = videoShaderHidden,
+                            onVideoShaderHiddenChange = viewModel::setVideoShaderHidden,
+                            videoGestures = appSettings.videoGestures,
+                            resumedFromMs = resumedFromMs,
+                            onPlayFromStart = {
+                                resumedFromMs = null
+                                resumePositionMs = 0L
+                                viewModel.player.seekTo(0L)
+                                viewModel.player.play()
+                            },
+                            // Downloads and local files have no stream another app could open.
+                            onOpenExternalPlayer = if (activeServer != null) {
+                                { viewModel.openInExternalPlayer(context) }
+                            } else {
+                                null
+                            },
                             dpadControls = tvControls,
                             artworkUri = (currentEpisode?.stillPath ?: mediaDetails?.backdropPath)
                                 ?.let { "https://image.tmdb.org/t/p/w1280$it" },
-                            mimeType = activeServer?.mimeType.takeIf { !isLocalOrDownloaded }
+                            mimeType = if (isLocalOrDownloaded) downloadMimeType else activeServer?.mimeType
                         )
                     }
+                } else if (tvControls) {
+                    val isMovie = mediaType == "movie" || localMediaId != null
+                    val runtime = if (isMovie) mediaDetails?.runtime else currentEpisode?.runtime
+                    val rating = (if (isMovie) mediaDetails?.voteAverage else currentEpisode?.voteAverage)
+                        ?.takeIf { it > 0 }
+                    TvPlayerLoading(
+                        showName = mediaDetails?.name.takeIf { !isMovie },
+                        title = if (isMovie) playerTitle else {
+                            currentEpisode?.name ?: stringResource(R.string.misc_episode_number, episode)
+                        },
+                        meta = listOfNotNull(
+                            if (isMovie) mediaDetails?.date?.take(4)?.takeIf { it.isNotBlank() }
+                            else stringResource(R.string.li_episode_code, season, episode),
+                            runtime?.let { stringResource(R.string.misc_runtime_min, it) },
+                            rating?.let { "★ %.1f".format(it) }
+                        ).joinToString("  ·  "),
+                        overview = (if (isMovie) mediaDetails?.overview else currentEpisode?.overview)
+                            ?.takeIf { it.isNotBlank() } ?: mediaDetails?.overview,
+                        imageUrl = (currentEpisode?.stillPath?.takeIf { !isMovie } ?: mediaDetails?.backdropPath)
+                            ?.let { "$TV_BACKDROP_BASE$it" },
+                        status = if (isResolvingLocalUri) TvPlayerLoadingStatus.OpeningOffline else when (val state = serversState) {
+                            is ServersState.Resolving -> TvPlayerLoadingStatus.Searching(
+                                found = state.servers.size,
+                                checked = state.completedProviders,
+                                total = state.totalProviders
+                            )
+                            // A picked source is only waiting for the saved position.
+                            is ServersState.Ready -> if (activeServer == null) {
+                                TvPlayerLoadingStatus.ChooseSource
+                            } else {
+                                TvPlayerLoadingStatus.Preparing
+                            }
+                            is ServersState.Empty -> TvPlayerLoadingStatus.NothingFound
+                            ServersState.Idle -> TvPlayerLoadingStatus.Preparing
+                        },
+                        onChooseSource = { showServerPicker = true },
+                        onRetry = viewModel::retryResolution
+                    )
                 } else {
                     Box(Modifier.fillMaxSize()) {
                         // Resolution / Loading Overlay (Cinematic)
@@ -668,7 +836,7 @@ fun PlayerScreen(
                                     }
                                     Text(
                                         text = playerTitle,
-                                        color = MaterialTheme.colorScheme.inverseOnSurface,
+                                        color = MaterialTheme.colorScheme.onScrim,
                                         style = if (isFullscreen) {
                                             MaterialTheme.typography.headlineSmall
                                         } else {
@@ -682,7 +850,7 @@ fun PlayerScreen(
                                     if (playerSubtitle.isNotEmpty()) {
                                         Text(
                                             text = playerSubtitle,
-                                            color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.7f),
+                                            color = MaterialTheme.colorScheme.onScrim.copy(alpha = 0.7f),
                                             style = if (isFullscreen) {
                                                 MaterialTheme.typography.titleSmall
                                             } else {
@@ -710,7 +878,7 @@ fun PlayerScreen(
                                                 stringResource(R.string.player_preparing_sources)
                                             }
                                         },
-                                        color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.6f),
+                                        color = MaterialTheme.colorScheme.onScrim.copy(alpha = 0.6f),
                                         style = MaterialTheme.typography.labelMedium,
                                         textAlign = TextAlign.Center
                                     )
@@ -739,7 +907,7 @@ fun PlayerScreen(
                                     ExpressiveBackButton(
                                         onClick = onBackClick,
                                         containerColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.1f),
-                                        contentColor = MaterialTheme.colorScheme.inverseOnSurface
+                                        contentColor = MaterialTheme.colorScheme.onScrim
                                     )
                                 }
                             }
@@ -749,6 +917,8 @@ fun PlayerScreen(
             }
             val target = nextEpisode
             if (showUpNext && target != null && !isInPictureInPicture) {
+                // Composed after the player's own handler, so Back dismisses this first.
+                BackHandler(enabled = tvControls) { showUpNext = false }
                 UpNextOverlay(
                     target = target,
                     onPlayNow = {
@@ -756,6 +926,8 @@ fun PlayerScreen(
                         onEpisodeClick(target.season, target.episode)
                     },
                     onCancel = { showUpNext = false },
+                    autoAdvance = !tvControls,
+                    dpadControls = tvControls,
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(if (isFullscreen) 32.dp else 12.dp)
@@ -767,6 +939,8 @@ fun PlayerScreen(
                 // While casting there is no in-player settings panel, so sources open here too.
                 visible = showServerPicker && (videoUrl == null || isCasting) && !isLocalOrDownloaded,
                 isFullscreen = isFullscreen,
+                // TV: the side-panel rendering instead of a ModalBottomSheet.
+                tvControls = tvControls,
                 state = serversState,
                 actions = sourceActions,
                 onDismiss = { showServerPicker = false }
@@ -802,7 +976,11 @@ fun PlayerScreen(
                         onPlayEpisode = onEpisodeClick,
                         onDownload = { activeServer?.let(viewModel::downloadVideo) },
                         onRemoveDownload = { currentDownload?.let { viewModel.removeDownload(it.downloadId) } },
-                        onSave = { showListSheet = true },
+                        onSave = {
+                            // TV: the tile toggles saved in place; the "Save to" sheet
+                            // (a ModalBottomSheet) is a phone affordance.
+                            if (tvControls) viewModel.toggleSaved() else showListSheet = true
+                        },
                         onOpenDetails = { onOpenDetails(mediaType, tmdbId) },
                         onOpenTitle = onOpenTitle,
                         sections = sections

@@ -1,5 +1,6 @@
 package com.ivor.openstream.presentation.downloads
 
+import com.ivor.openstream.data.downloads.DownloadStorage
 import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
@@ -77,6 +78,7 @@ class DownloadViewModel @Inject constructor(
     private val repository: DownloadRepository,
     private val localMediaRepository: LocalMediaRepository,
     val storageExporter: DownloadStorageExporter,
+    private val downloadStorage: DownloadStorage,
     savedSubtitles: SavedSubtitleRepository
 ) : ViewModel() {
 
@@ -141,7 +143,8 @@ class DownloadViewModel @Inject constructor(
                 .sortedByDescending { group -> group.items.maxOf { it.dateAdded } },
             completedCount = completed.size,
             storedBytes = completed.sumOf { it.sizeBytes },
-            freeBytes = (context.getExternalFilesDir(null) ?: context.filesDir).usableSpace,
+            // Free space where downloads go: internal storage or the SD card chosen in Settings.
+            freeBytes = downloadStorage.currentRoot().usableSpace,
             subtitleCounts = subtitleCounts,
             selectedTab = filter.tab,
             localFiles = sortedLocal,
@@ -172,7 +175,7 @@ class DownloadViewModel @Inject constructor(
             _isImporting.value = true
             try {
                 val imported = localMediaRepository.importUris(uris)
-                _events.tryEmit(context.getString(R.string.local_import_success, imported.size))
+                _events.tryEmit(context.resources.getQuantityString(R.plurals.local_import_success, imported.size, imported.size))
             } catch (e: Exception) {
                 _events.tryEmit(e.message ?: context.getString(R.string.dl_could_not_read_file))
             } finally {
@@ -181,25 +184,11 @@ class DownloadViewModel @Inject constructor(
         }
     }
 
-    fun exportToStorage(download: DownloadEntity) {
-        viewModelScope.launch {
-            val result = storageExporter.exportToStorage(download)
-            if (result.isSuccess) {
-                _events.tryEmit(context.getString(R.string.dl_saved_to_storage))
-            } else {
-                _events.tryEmit(context.getString(R.string.dl_save_to_storage_failed))
-            }
-        }
-    }
+    fun saveFinishedToStorage() = repository.saveFinishedToStorage()
 
-    fun deleteLocalMedia(id: Long, alsoDeleteFile: Boolean = false) {
-        viewModelScope.launch {
-            if (alsoDeleteFile) {
-                localMediaRepository.deleteWithFile(id)
-            } else {
-                localMediaRepository.delete(id)
-            }
-        }
+    /** Takes the file off the list; the file itself stays where the user keeps it. */
+    fun removeLocalMedia(id: Long) {
+        viewModelScope.launch { localMediaRepository.remove(id) }
     }
 
     fun pause(download: DownloadEntity) = repository.pause(download.downloadId)

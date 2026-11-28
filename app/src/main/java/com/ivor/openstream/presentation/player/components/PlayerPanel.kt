@@ -10,9 +10,10 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -50,18 +51,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.ivor.openstream.ui.theme.ExpressiveShapes
 import com.ivor.openstream.presentation.components.ExpressiveMotion
+import kotlinx.coroutines.delay
 
 /**
  * The shared surface for player sheets (settings, sources). Inline, it is a bottom sheet below the
@@ -76,20 +81,32 @@ fun PlayerPanelHost(
     visible: Boolean,
     isFullscreen: Boolean,
     onDismiss: () -> Unit,
-    /** Pulls focus into the panel when it opens. Required on TV, where nothing else
-     *  would: the D-pad had focus on the HUD chip that opened the panel, and that chip
-     *  lives in the group animating away, so every key after that went nowhere and the
-     *  quality/source rows were unreachable. */
-    autoFocus: Boolean = false,
+    /**
+     * True on TV: a remote cannot dismiss a [ModalBottomSheet] window (its scrim
+     * is a touch-dismiss target and its drag handle is a touch gesture), so the
+     * panel always renders as the inline side panel, which is entirely navigable
+     * with the D-pad.
+     */
+    tvControls: Boolean = false,
     content: @Composable ColumnScope.(listModifier: Modifier, onClose: (() -> Unit)?) -> Unit
 ) {
-    if (isFullscreen) {
+    if (isFullscreen || tvControls) {
         // Panel motion follows the theme (instant with reduced motion).
         val panelFade = ExpressiveMotion.finiteEffectsSpec()
         val panelSlide = ExpressiveMotion.finiteSpatialSpec()
-        val panelFocusRequester = remember { FocusRequester() }
-        LaunchedEffect(visible, autoFocus) {
-            if (visible && autoFocus) runCatching { panelFocusRequester.requestFocus() }
+        // TV: nothing else moves the remote into the panel, so it would stay on the video and the
+        // D-pad would seek. The panel takes focus when it opens, and again whenever it loses it
+        // while open (switching pages removes the focused row).
+        val panelFocus = remember { FocusRequester() }
+        var panelHasFocus by remember { mutableStateOf(false) }
+        LaunchedEffect(visible, panelHasFocus, tvControls) {
+            if (!tvControls || !visible || panelHasFocus) return@LaunchedEffect
+            // The page may still be entering; keep asking for a moment.
+            repeat(20) {
+                delay(50)
+                runCatching { panelFocus.requestFocus() }
+                if (panelHasFocus) return@LaunchedEffect
+            }
         }
         Box(modifier = Modifier.fillMaxSize()) {
             AnimatedVisibility(visible = visible, enter = fadeIn(panelFade), exit = fadeOut(panelFade)) {
@@ -97,12 +114,12 @@ fun PlayerPanelHost(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.45f))
-                        // Taps dismiss, but this is deliberately NOT focusable: as a focus
-                        // node it rendered no indication, so a remote that landed on it
-                        // looked completely dead.
-                        .pointerInput(onDismiss) {
-                            detectTapGestures(onTap = { onDismiss() })
-                        }
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = onDismiss
+                        )
+                        .focusable(false)
                 )
             }
             AnimatedVisibility(
@@ -121,19 +138,17 @@ fun PlayerPanelHost(
                     modifier = Modifier
                         .fillMaxHeight()
                         .width(400.dp)
+                        .focusRequester(panelFocus)
+                        .onFocusChanged { panelHasFocus = it.hasFocus }
+                        .focusGroup()
                 ) {
                     Column(
                         modifier = Modifier
-                            // Focus target for the panel as a whole. A focus group plus
-                            // one requester means D-pad traversal starts inside the panel
-                            // and stays there, rather than escaping back to the video.
-                            .focusRequester(panelFocusRequester)
-                            .focusGroup()
-                            .focusable()
                             .windowInsetsPadding(
                                 WindowInsets.safeDrawing.only(WindowInsetsSides.End + WindowInsetsSides.Vertical)
                             )
                             .padding(top = 12.dp)
+                            .fillMaxHeight()
                     ) {
                         content(Modifier.weight(1f), onDismiss)
                     }
@@ -142,6 +157,8 @@ fun PlayerPanelHost(
             BackHandler(enabled = visible, onBack = onDismiss)
         }
     } else if (visible) {
+        // Phone only: a TV always takes the branch above (tvControls = true),
+        // so this ModalBottomSheet is unreachable from TvNavigation.
         ModalBottomSheet(
             onDismissRequest = onDismiss,
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),

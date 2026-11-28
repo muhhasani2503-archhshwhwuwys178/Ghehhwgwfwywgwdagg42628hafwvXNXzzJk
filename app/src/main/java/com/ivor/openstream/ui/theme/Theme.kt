@@ -3,15 +3,18 @@ package com.ivor.openstream.ui.theme
 import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.expressiveLightColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
@@ -21,59 +24,22 @@ import androidx.core.view.WindowCompat
 fun OpenStreamTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
+    /** True-black surfaces; dark themes only. */
+    amoled: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
         dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
             val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            val scheme = if (darkTheme) {
+                dynamicDarkColorScheme(context)
+            } else {
+                dynamicLightColorScheme(context)
+            }
+            if (darkTheme && amoled) scheme.withAmoledSurfaces() else scheme
         }
-        darkTheme -> darkColorScheme(
-            primary = VibrantPrimaryDark,
-            onPrimary = OnPrimaryDark,
-            primaryContainer = VibrantPrimaryContainerDark,
-            onPrimaryContainer = OnPrimaryContainerDark,
-            secondary = VibrantSecondaryDark,
-            onSecondary = OnSecondaryDark,
-            secondaryContainer = VibrantSecondaryContainerDark,
-            onSecondaryContainer = OnSecondaryContainerDark,
-            tertiary = VibrantTertiaryDark,
-            onTertiary = OnTertiaryDark,
-            tertiaryContainer = VibrantTertiaryContainerDark,
-            onTertiaryContainer = OnTertiaryContainerDark,
-            error = ErrorDark,
-            onError = OnErrorDark,
-            errorContainer = ErrorContainerDark,
-            onErrorContainer = OnErrorContainerDark,
-            surface = SurfaceDark,
-            onSurface = OnSurfaceDark,
-            surfaceVariant = SurfaceVariantDark,
-            onSurfaceVariant = OnSurfaceVariantDark,
-            outline = OutlineDark,
-        )
-        else -> androidx.compose.material3.lightColorScheme(
-            primary = VibrantPrimaryLight,
-            onPrimary = OnPrimaryLight,
-            primaryContainer = VibrantPrimaryContainerLight,
-            onPrimaryContainer = OnPrimaryContainerLight,
-            secondary = VibrantSecondaryLight,
-            onSecondary = OnSecondaryLight,
-            secondaryContainer = VibrantSecondaryContainerLight,
-            onSecondaryContainer = OnSecondaryContainerLight,
-            tertiary = VibrantTertiaryLight,
-            onTertiary = OnTertiaryLight,
-            tertiaryContainer = VibrantTertiaryContainerLight,
-            onTertiaryContainer = OnTertiaryContainerLight,
-            error = ErrorLight,
-            onError = OnErrorLight,
-            errorContainer = ErrorContainerLight,
-            onErrorContainer = OnErrorContainerLight,
-            surface = SurfaceLight,
-            onSurface = OnSurfaceLight,
-            surfaceVariant = SurfaceVariantLight,
-            onSurfaceVariant = OnSurfaceVariantLight,
-            outline = OutlineLight,
-        )
+        darkTheme -> brandDarkColorScheme().let { if (amoled) it.withAmoledSurfaces() else it }
+        else -> brandLightColorScheme()
     }
 
     val view = LocalView.current
@@ -91,11 +57,27 @@ fun OpenStreamTheme(
         }
     }
 
-    MaterialExpressiveTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        shapes = ExpressiveShapes,
-        motionScheme = MotionScheme.expressive(),
-        content = content
-    )
+    CompositionLocalProvider(LocalAmoledBlack provides (darkTheme && amoled)) {
+        MaterialExpressiveTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            shapes = ExpressiveShapes,
+            motionScheme = MotionScheme.expressive(),
+            content = content
+        )
+    }
 }
+
+/** Whether the app is drawing the AMOLED variant: a dark theme with true-black pages. */
+val LocalAmoledBlack = staticCompositionLocalOf { false }
+
+/**
+ * The page behind grouped lists such as Settings. Normally a step above the background so the
+ * rows on it read as one sheet; true black under AMOLED, where a grey page is what the setting
+ * promises to remove. The rows themselves stay raised, so they still separate from it.
+ */
+@Composable
+@ReadOnlyComposable
+fun groupedPageColor(): Color =
+    if (LocalAmoledBlack.current) MaterialTheme.colorScheme.background
+    else MaterialTheme.colorScheme.surfaceContainer

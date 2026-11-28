@@ -6,136 +6,74 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
 
-/**
- * The 10-foot type scale.
- *
- * Two things make the phone scale unusable on a TV:
- *
- * 1. **Size.** The phone scale is tuned for a 6 inch panel at 30 cm. The same
- *    `displaySmall` (36 sp) on a 55 inch panel at 3 m is not "bigger text", it
- *    is a banner. A TV app has to fit a header, a hero and several rails on
- *    one screen, so its scale starts well below the phone's.
- * 2. **The system font-size setting.** TVs ship with (and users raise) a larger
- *    `font_scale`, which multiplies every `sp` value. At 1.3x the rails stop
- *    fitting and rows collide. [TvTheme] pins the scale instead of letting a
- *    phone-shaped accessibility setting wreck a 10-foot layout.
- *
- * Weight still carries the hierarchy: TV is viewed from across a room, where
- * contrast matters more than size, so headings stay heavy while getting smaller.
- */
 private val TvTypography = Typography(
-    displayLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Black,
-        fontSize = 34.sp,
-        lineHeight = 40.sp,
-        letterSpacing = (-0.25).sp
-    ),
-    displayMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 34.sp
-    ),
-    displaySmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Bold,
-        fontSize = 24.sp,
-        lineHeight = 30.sp
-    ),
-    headlineLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.ExtraBold,
-        fontSize = 22.sp,
-        lineHeight = 28.sp
-    ),
-    headlineMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Bold,
-        fontSize = 19.sp,
-        lineHeight = 25.sp
-    ),
-    headlineSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Bold,
-        fontSize = 17.sp,
-        lineHeight = 23.sp
-    ),
-    titleLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Bold,
-        fontSize = 15.sp,
-        lineHeight = 20.sp
-    ),
-    titleMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 13.sp,
-        lineHeight = 17.sp
-    ),
-    titleSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 12.sp,
-        lineHeight = 16.sp
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 13.sp,
-        lineHeight = 18.sp
-    ),
-    bodyMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 12.sp,
-        lineHeight = 16.sp
-    ),
-    bodySmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Normal,
-        fontSize = 11.sp,
-        lineHeight = 15.sp
-    ),
-    labelLarge = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Bold,
-        fontSize = 12.sp,
-        lineHeight = 16.sp
-    ),
-    labelMedium = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 14.sp
-    ),
-    labelSmall = TextStyle(
-        fontFamily = FontFamily.Default,
-        fontWeight = FontWeight.Medium,
-        fontSize = 10.sp,
-        lineHeight = 13.sp
-    )
+    displayLarge = TextStyle(fontWeight = FontWeight.Black, fontSize = 40.sp, lineHeight = 46.sp),
+    displayMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 34.sp, lineHeight = 40.sp),
+    displaySmall = TextStyle(fontWeight = FontWeight.Bold, fontSize = 30.sp, lineHeight = 36.sp),
+    headlineLarge = TextStyle(fontWeight = FontWeight.ExtraBold, fontSize = 32.sp, lineHeight = 38.sp),
+    headlineMedium = TextStyle(fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp),
+    headlineSmall = TextStyle(fontWeight = FontWeight.Bold, fontSize = 24.sp, lineHeight = 30.sp),
+    titleLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 18.sp, lineHeight = 24.sp),
+    titleMedium = TextStyle(fontWeight = FontWeight.SemiBold, fontSize = 16.sp, lineHeight = 22.sp),
+    titleSmall = TextStyle(fontWeight = FontWeight.Medium, fontSize = 14.sp, lineHeight = 20.sp),
+    bodyLarge = TextStyle(fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+    bodyMedium = TextStyle(fontWeight = FontWeight.Normal, fontSize = 14.sp, lineHeight = 20.sp),
+    bodySmall = TextStyle(fontWeight = FontWeight.Normal, fontSize = 13.sp, lineHeight = 18.sp),
+    labelLarge = TextStyle(fontWeight = FontWeight.Bold, fontSize = 14.sp, lineHeight = 18.sp),
+    labelMedium = TextStyle(fontWeight = FontWeight.Medium, fontSize = 13.sp, lineHeight = 16.sp),
+    labelSmall = TextStyle(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 15.sp)
 )
 
-/**
- * Wraps TV content in the dense 10-foot theme and pins the font scale.
- *
- * Must sit above every TV screen, including the phone screens TV still reuses,
- * which is the point: one override re-scales the whole 10-foot app at once
- * instead of patching each screen's dp literals.
- */
 @Composable
 fun TvTheme(content: @Composable () -> Unit) {
     val density = LocalDensity.current
-    // Density is kept (so dp still means the same physical size on any panel);
-    // only the accessibility multiplier on sp is neutralised.
     val pinned = Density(density = density.density, fontScale = 1f)
     CompositionLocalProvider(LocalDensity provides pinned) {
-        MaterialTheme(typography = TvTypography, content = content)
+        val colors = MaterialTheme.colorScheme
+        MaterialTheme(
+            colorScheme = colors,
+            typography = TvTypography,
+            shapes = MaterialTheme.shapes
+        ) {
+            // Compose for TV components (drawer, cards, buttons) read their own theme: same colors.
+            androidx.tv.material3.MaterialTheme(
+                colorScheme = androidx.tv.material3.darkColorScheme(
+                    primary = colors.primary,
+                    onPrimary = colors.onPrimary,
+                    primaryContainer = colors.primaryContainer,
+                    onPrimaryContainer = colors.onPrimaryContainer,
+                    inversePrimary = colors.inversePrimary,
+                    secondary = colors.secondary,
+                    onSecondary = colors.onSecondary,
+                    secondaryContainer = colors.secondaryContainer,
+                    onSecondaryContainer = colors.onSecondaryContainer,
+                    tertiary = colors.tertiary,
+                    onTertiary = colors.onTertiary,
+                    tertiaryContainer = colors.tertiaryContainer,
+                    onTertiaryContainer = colors.onTertiaryContainer,
+                    background = colors.background,
+                    onBackground = colors.onBackground,
+                    surface = colors.surfaceContainer,
+                    onSurface = colors.onSurface,
+                    surfaceVariant = colors.surfaceContainerHigh,
+                    onSurfaceVariant = colors.onSurfaceVariant,
+                    surfaceTint = colors.surfaceTint,
+                    inverseSurface = colors.inverseSurface,
+                    inverseOnSurface = colors.inverseOnSurface,
+                    error = colors.error,
+                    onError = colors.onError,
+                    errorContainer = colors.errorContainer,
+                    onErrorContainer = colors.onErrorContainer,
+                    border = colors.outline,
+                    borderVariant = colors.outlineVariant,
+                    scrim = colors.scrim
+                ),
+                content = content
+            )
+        }
     }
 }
