@@ -1,6 +1,5 @@
 package com.ivor.openstream.presentation.downloads
 
-import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -61,7 +60,6 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.LoadingIndicator
@@ -76,12 +74,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearWavyProgressIndicator
-import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -98,6 +90,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -107,6 +100,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
 import com.ivor.openstream.R
+import com.ivor.openstream.data.downloads.ExportState
 import com.ivor.openstream.data.local.entity.DownloadEntity
 import com.ivor.openstream.data.local.entity.LocalMediaEntity
 import com.ivor.openstream.domain.model.DownloadStatus
@@ -129,20 +123,7 @@ fun DownloadsScreen(
     var pendingDeleteId by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingGroupKey by rememberSaveable { mutableStateOf<String?>(null) }
     var subtitlesForId by rememberSaveable { mutableStateOf<String?>(null) }
-    // The id, not the row: rememberSaveable can only keep saveable values.
-    var localMediaToDeleteId by rememberSaveable { mutableStateOf<Long?>(null) }
-    val localMediaToDelete = localMediaToDeleteId?.let { id -> state.localFiles.firstOrNull { it.id == id } }
-
-    // Finished downloads are saved to the Downloads folder on their own; Android 9 and older need
-    // the storage permission for that, asked once here.
-    val storagePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) viewModel.saveFinishedToStorage()
-    }
-    LaunchedEffect(state.library.isNotEmpty()) {
-        if (state.library.isNotEmpty() && viewModel.storageExporter.needsStoragePermission()) {
-            storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        }
-    }
+    var localMediaToDelete by rememberSaveable { mutableStateOf<LocalMediaEntity?>(null) }
     val subtitlesViewModel: DownloadSubtitlesViewModel = hiltViewModel()
     val subtitlesFor = subtitlesForId?.let { id -> state.library.flatMap { it.items }.firstOrNull { it.downloadId == id } }
     val pendingDelete = pendingDeleteId?.let { id ->
@@ -180,46 +161,13 @@ fun DownloadsScreen(
             title = { Text(stringResource(R.string.dl_delete_all_confirm)) },
             text = { Text(stringResource(R.string.dl_delete_all_body)) },
             confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmDeleteAll = false
-                        viewModel.removeAll()
-                    },
-                    colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                ) { Text(stringResource(R.string.action_delete_all)) }
+                TextButton(onClick = {
+                    confirmDeleteAll = false
+                    viewModel.removeAll()
+                }) { Text(stringResource(R.string.action_delete_all), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = {
                 TextButton(onClick = { confirmDeleteAll = false }) { Text(stringResource(R.string.action_cancel)) }
-            }
-        )
-    }
-
-    if (localMediaToDelete != null) {
-        val target = localMediaToDelete
-        AlertDialog(
-            onDismissRequest = { localMediaToDeleteId = null },
-            title = { Text(stringResource(R.string.local_delete_confirm_title)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(stringResource(R.string.local_delete_confirm_body))
-                    if (target != null) {
-                        Text(
-                            text = target.displayName,
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    val media = localMediaToDelete
-                    localMediaToDeleteId = null
-                    if (media != null) viewModel.removeLocalMedia(media.id)
-                }) { Text(stringResource(R.string.action_remove), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = {
-                TextButton(onClick = { localMediaToDeleteId = null }) { Text(stringResource(R.string.action_cancel)) }
             }
         )
     }
@@ -281,9 +229,8 @@ fun DownloadsScreen(
             },
             text = {
                 Text(
-                    pluralStringResource(
-                        R.plurals.dl_delete_group_body,
-                        pendingGroup.items.size,
+                    stringResource(
+                        R.string.dl_delete_group_body,
                         pendingGroup.items.size,
                         pendingGroup.title
                     )
@@ -305,6 +252,38 @@ fun DownloadsScreen(
         )
     }
 
+    if (localMediaToDelete != null) {
+        val target = localMediaToDelete
+        AlertDialog(
+            onDismissRequest = { localMediaToDelete = null },
+            title = { Text(stringResource(R.string.local_delete_confirm_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(R.string.local_delete_confirm_body))
+                    if (target != null) {
+                        Text(
+                            text = target.displayName,
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val media = localMediaToDelete
+                    localMediaToDelete = null
+                    if (media != null) {
+                        viewModel.deleteLocalMedia(media.id, alsoDeleteFile = false)
+                    }
+                }) { Text(stringResource(R.string.action_remove), color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { localMediaToDelete = null }) { Text(stringResource(R.string.action_cancel)) }
+            }
+        )
+    }
+
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
@@ -316,7 +295,7 @@ fun DownloadsScreen(
                 onBackClick = onBackClick,
                 onTabSelect = viewModel::setSelectedTab,
                 onLocalMediaClick = onLocalMediaClick,
-                onDeleteMedia = { localMediaToDeleteId = it.id },
+                onDeleteMedia = { localMediaToDelete = it },
                 onImportClick = { openDocumentLauncher.launch(arrayOf("video/*")) },
                 onSearchChange = viewModel::setSearchQuery,
                 onSortChange = viewModel::setSortOrder
@@ -329,9 +308,10 @@ fun DownloadsScreen(
                 onTabSelect = viewModel::setSelectedTab,
                 onDownloadClick = onDownloadClick,
                 onDeleteAll = { confirmDeleteAll = true },
-                onSubtitles = { subtitlesForId = it.downloadId },
                 onDelete = { pendingDeleteId = it.downloadId },
-                onDeleteGroup = { pendingGroupKey = it.key }
+                onDeleteGroup = { pendingGroupKey = it.key },
+                onSubtitles = { subtitlesForId = it.downloadId },
+                onExport = viewModel::exportToStorage
             )
         } else {
             CenteredListBox(Modifier.fillMaxSize(), minGutter = 16.dp) { gutter ->
@@ -339,7 +319,7 @@ fun DownloadsScreen(
                     modifier = Modifier
                         .fillMaxSize()
                         .background(MaterialTheme.colorScheme.background),
-                    contentPadding = PaddingValues(start = gutter, end = gutter, bottom = 136.dp),
+                    contentPadding = PaddingValues(start = gutter, end = gutter, bottom = bottomContentPadding),
                     verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
                 ) {
                     item(key = "header") {
@@ -392,8 +372,10 @@ fun DownloadsScreen(
                             LibraryGroup(
                                 group = group,
                                 subtitleCount = state::subtitleCount,
+                                exportStates = state.exportStates,
                                 onPlay = onDownloadClick,
                                 onSubtitles = { subtitlesForId = it.downloadId },
+                                onExport = viewModel::exportToStorage,
                                 onDelete = { pendingDeleteId = it.downloadId },
                                 onDeleteAll = { pendingGroupKey = group.key },
                                 modifier = Modifier
@@ -415,7 +397,6 @@ fun DownloadsScreen(
     }
 }
 
-/** From here Downloads splits into a fixed side column and a library grid. */
 private val WIDE_DOWNLOADS_MIN_WIDTH = 900.dp
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -496,7 +477,7 @@ private fun LocalFilesView(
             modifier = Modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.background),
-            contentPadding = PaddingValues(start = gutter, end = gutter, bottom = 136.dp),
+            contentPadding = PaddingValues(start = gutter, end = gutter, bottom = bottomContentPadding),
             verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)
         ) {
             item(key = "header") {
@@ -570,7 +551,7 @@ private fun LocalFilesView(
                     }
 
                     if (state.isImporting) {
-                        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                        LinearWavyProgressIndicator(modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -700,10 +681,6 @@ private fun EmptyLocalFiles(onImport: () -> Unit) {
     }
 }
 
-/**
- * Tablets: storage and anything still downloading stay in view on the left while the library
- * fills the rest of the screen as a grid of title cards.
- */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun WideDownloads(
@@ -713,9 +690,10 @@ private fun WideDownloads(
     onTabSelect: (DownloadTab) -> Unit,
     onDownloadClick: (DownloadEntity) -> Unit,
     onDeleteAll: () -> Unit,
-    onSubtitles: (DownloadEntity) -> Unit,
     onDelete: (DownloadEntity) -> Unit,
-    onDeleteGroup: (DownloadGroup) -> Unit
+    onDeleteGroup: (DownloadGroup) -> Unit,
+    onSubtitles: (DownloadEntity) -> Unit,
+    onExport: (DownloadEntity) -> Unit
 ) {
     Row(modifier = Modifier.fillMaxSize()) {
         Column(
@@ -767,7 +745,6 @@ private fun WideDownloads(
             verticalItemSpacing = 12.dp
         ) {
             item(key = "library-title", span = StaggeredGridItemSpan.FullLine) {
-                // Lines the title up with "Downloads" in the side column.
                 Box(Modifier.statusBarsPadding().padding(top = 96.dp)) {
                     SectionTitle(if (state.library.isEmpty()) stringResource(R.string.dl_nothing_finished) else stringResource(R.string.st_on_device))
                 }
@@ -776,8 +753,10 @@ private fun WideDownloads(
                 LibraryGroup(
                     group = group,
                     subtitleCount = state::subtitleCount,
+                    exportStates = state.exportStates,
                     onPlay = onDownloadClick,
                     onSubtitles = onSubtitles,
+                    onExport = onExport,
                     onDelete = onDelete,
                     onDeleteAll = { onDeleteGroup(group) },
                     modifier = Modifier.animateItem()
@@ -940,8 +919,10 @@ private fun InProgressRow(
 private fun LibraryGroup(
     group: DownloadGroup,
     subtitleCount: (DownloadEntity) -> Int,
+    exportStates: Map<String, ExportState>,
     onPlay: (DownloadEntity) -> Unit,
     onSubtitles: (DownloadEntity) -> Unit,
+    onExport: (DownloadEntity) -> Unit,
     onDelete: (DownloadEntity) -> Unit,
     onDeleteAll: () -> Unit,
     modifier: Modifier = Modifier
@@ -1005,10 +986,14 @@ private fun LibraryGroup(
                         FilledTonalIconButton(onClick = { onPlay(movie) }) {
                             Icon(Icons.Default.PlayArrow, contentDescription = stringResource(R.string.details_play))
                         }
+                        ExportButton(
+                            state = exportStates[movie.downloadId],
+                            onClick = { onExport(movie) }
+                        )
                         IconButton(onClick = { onSubtitles(movie) }) {
                             Icon(Icons.Default.ClosedCaption, contentDescription = stringResource(R.string.cd_subtitles_for, group.title))
                         }
-                        IconButton(onClick = { onDelete(movie) }) {
+                        IconButton(onClick = onDeleteAll) {
                             Icon(Icons.Default.Delete, contentDescription = stringResource(R.string.cd_delete_download))
                         }
                     } else {
@@ -1039,6 +1024,10 @@ private fun LibraryGroup(
                             supportingContent = { Text(formatBytes(item.sizeBytes) + subtitleSuffix(subtitleCount(item))) },
                             trailingContent = {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
+                                    ExportButton(
+                                        state = exportStates[item.downloadId],
+                                        onClick = { onExport(item) }
+                                    )
                                     IconButton(onClick = { onSubtitles(item) }) {
                                         Icon(Icons.Default.ClosedCaption, contentDescription = stringResource(R.string.cd_subtitles_episode, item.episode))
                                     }
@@ -1062,6 +1051,37 @@ private fun LibraryGroup(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ExportButton(
+    state: ExportState?,
+    onClick: () -> Unit
+) {
+    when (state) {
+        is ExportState.Progress -> {
+            Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+            }
+        }
+        is ExportState.Success -> {
+            IconButton(onClick = onClick) {
+                Icon(
+                    Icons.Default.Check,
+                    contentDescription = stringResource(R.string.dl_saved_to_storage),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+        else -> {
+            IconButton(onClick = onClick) {
+                Icon(
+                    Icons.Default.Folder,
+                    contentDescription = stringResource(R.string.dl_save_to_storage)
+                )
             }
         }
     }
@@ -1124,7 +1144,6 @@ private fun EmptyDownloads() {
 private fun DownloadEntity.headline(): String =
     if (mediaType == "movie") displayTitle else "$displayTitle · ${stringResource(R.string.li_episode_code, season, episode)}"
 
-/** Plain words for confirmation dialogs: "Title" or "Title · Season 1, Episode 5". */
 @Composable
 private fun DownloadEntity.describe(): String =
     if (mediaType == "movie") displayTitle
@@ -1151,13 +1170,12 @@ private fun statusLine(download: DownloadEntity): String = when (download.status
 }
 
 @Composable
-// Resources drop a leading space, so the gap after the size is added here.
 private fun subtitleSuffix(count: Int) = if (count == 0) {
     ""
 } else if (count == 1) {
-    " " + stringResource(R.string.dl_subtitle_suffix_one).trimStart()
+    stringResource(R.string.dl_subtitle_suffix_one)
 } else {
-    " " + stringResource(R.string.dl_subtitle_suffix_other, count).trimStart()
+    stringResource(R.string.dl_subtitle_suffix_other, count)
 }
 
 internal fun formatBytes(bytes: Long): String {

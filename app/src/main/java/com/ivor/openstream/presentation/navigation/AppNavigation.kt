@@ -1,6 +1,5 @@
 package com.ivor.openstream.presentation.navigation
 
-import com.ivor.openstream.data.local.entity.LOCAL_MEDIA_TYPE
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -40,12 +39,9 @@ import com.ivor.openstream.presentation.watch_history.WatchHistoryScreen
 import com.ivor.openstream.presentation.watch_later.WatchLaterScreen
 import com.ivor.openstream.presentation.update.UpdateScreen
 import com.ivor.openstream.presentation.settings.SettingsScreen
-import com.ivor.openstream.presentation.settings.VideoShaderSettingsScreen
 import com.ivor.openstream.presentation.marketplace.MarketplaceScreen
 import com.ivor.openstream.presentation.player.session.MiniPlayer
 import com.ivor.openstream.presentation.lists.CustomListScreen
-import com.ivor.openstream.data.settings.NavBarStyle
-import com.ivor.openstream.data.settings.StartScreen
 import com.ivor.openstream.presentation.profiles.ManageProfilesScreen
 import com.ivor.openstream.presentation.profiles.ProfilesViewModel
 import com.ivor.openstream.presentation.profiles.WhoIsWatchingScreen
@@ -68,19 +64,7 @@ import androidx.compose.ui.semantics.semantics
 import com.ivor.openstream.ui.theme.ExpressiveShapes
 import com.ivor.openstream.presentation.player.session.MiniPlayerViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
-import androidx.compose.foundation.layout.union
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.ui.unit.IntOffset
-import com.ivor.openstream.presentation.components.ExpressiveMotion
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -97,8 +81,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalFloatingToolbar
-import androidx.compose.material3.ShortNavigationBar
-import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -133,9 +115,7 @@ sealed class Screen(
     data object History : Screen("history", "History", R.string.nav_history, Icons.Default.History)
     data object Update : Screen("update")
     data object Settings : Screen("settings")
-    data object VideoShaders : Screen("video_shaders")
     data object Marketplace : Screen("marketplace")
-    data object Calendar : Screen("calendar")
     data object Person : Screen("person/{personId}") {
         fun createRoute(personId: Int) = "person/$personId"
     }
@@ -188,26 +168,13 @@ fun AppNavigation(
     val miniPlayerViewModel: MiniPlayerViewModel = hiltViewModel()
     val nowPlaying by miniPlayerViewModel.session.nowPlaying.collectAsState()
     val appViewModel: AppViewModel = hiltViewModel()
-    // The tab Settings says to open on; fixed for this NavHost, which can't change its start.
-    val startRoute = remember {
-        when (appViewModel.startScreen) {
-            StartScreen.HOME -> Screen.Home.route
-            StartScreen.SEARCH -> Screen.Search.route
-            StartScreen.SAVED -> Screen.WatchLater.route
-            StartScreen.DOWNLOADS -> Screen.Downloads.route
-            StartScreen.HISTORY -> Screen.History.route
-        }
-    }
     val profilesViewModel: ProfilesViewModel = hiltViewModel()
     val profiles by profilesViewModel.profiles.collectAsState()
     val activeProfile by profilesViewModel.activeProfile.collectAsState()
     val showLaunchPicker by profilesViewModel.showLaunchPicker.collectAsState()
     var showProfilePicker by rememberSaveable { mutableStateOf(false) }
     val isOnline by appViewModel.isOnline.collectAsState()
-    val navBarStyle by appViewModel.navBarStyle.collectAsState()
-    val dockedNavBar = navBarStyle == NavBarStyle.DOCKED
     var toolbarHeightPx by remember { mutableIntStateOf(0) }
-    var dockedBarHeightPx by remember { mutableIntStateOf(0) }
 
     fun openTab(screen: Screen) {
         navController.navigate(screen.route) {
@@ -251,13 +218,6 @@ fun AppNavigation(
     val showRail = !isCompact && !isOnPlayer
     // "Remove animations" kills screen transitions as well as in-screen motion.
     val animatedNav = !com.ivor.openstream.presentation.components.ExpressiveMotion.reducedMotion()
-    // Set when the mini player opens the player, so it rises out of the card instead of fading in.
-    var playerFromMini by remember { mutableStateOf(false) }
-    LaunchedEffect(isOnPlayer) { if (!isOnPlayer) playerFromMini = false }
-    // The player stays in this list until its exit animation ends. The mini player waits for that:
-    // its video view would take the surface from the player while it is still sliding away.
-    val visibleEntries by navController.visibleEntries.collectAsState()
-    val playerOnScreen = visibleEntries.any { it.destination.route == Screen.Player.route }
 
     CompositionLocalProvider(LocalWindowWidthClass provides windowSizeClass) {
     Row(modifier = Modifier.fillMaxSize()) {
@@ -270,8 +230,6 @@ fun AppNavigation(
             // edge: it reads as part of the screen rather than a separate drawer strip.
             WideNavigationRail(
                 modifier = Modifier.fillMaxHeight(),
-                // Clear of a display cutout too, which sits on this edge when a phone is on its side.
-                windowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical + WindowInsetsSides.Start),
                 colors = WideNavigationRailDefaults.colors(
                     containerColor = MaterialTheme.colorScheme.background
                 ),
@@ -281,7 +239,7 @@ fun AppNavigation(
                     val selected = screen.route == lastTabRoute
                     WideNavigationRailItem(
                         selected = selected,
-                        railExpanded = false,
+                        railExpanded = windowSizeClass == WindowWidthSizeClass.Expanded,
                         onClick = {
                             if (selected && screen.route == Screen.Search.route) {
                                 navController.currentBackStackEntry?.savedStateHandle?.set(
@@ -299,21 +257,14 @@ fun AppNavigation(
         }
 
         Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxHeight()
-                // The rail already sits on the start edge, so screens beside it don't pad for it.
-                .then(
-                    if (showRail) Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start))
-                    else Modifier
-                )
+            modifier = Modifier.weight(1f).fillMaxHeight()
         ) {
             NavHost(
                 navController = navController,
-                startDestination = startRoute,
+                startDestination = Screen.Home.route,
                 modifier = Modifier.fillMaxSize(),
-                enterTransition = { with(NavTransitions) { enter(animatedNav, playerFromMini) } },
-                exitTransition = { with(NavTransitions) { exit(animatedNav, playerFromMini) } },
+                enterTransition = { with(NavTransitions) { enter(animatedNav) } },
+                exitTransition = { with(NavTransitions) { exit(animatedNav) } },
                 popEnterTransition = { with(NavTransitions) { popEnter(animatedNav) } },
                 popExitTransition = { with(NavTransitions) { popExit(animatedNav) } }
             ) {
@@ -336,6 +287,7 @@ fun AppNavigation(
                             navController.navigate(Screen.Details.createRoute(mediaType, id))
                         },
                         onSettingsClick = { navController.navigate(Screen.Settings.route) },
+                        onUpdateClick = { navController.navigate(Screen.Update.route) },
                         profile = activeProfile,
                         onSwitchProfile = { showProfilePicker = true }
                     )
@@ -361,26 +313,6 @@ fun AppNavigation(
                         },
                         onOpenList = { listId ->
                             navController.navigate(Screen.CustomList.createRoute(listId))
-                        },
-                        onOpenCalendar = { navController.navigate(Screen.Calendar.route) }
-                    )
-                }
-
-                composable(Screen.Calendar.route) {
-                    com.ivor.openstream.presentation.calendar.CalendarScreen(
-                        onBackClick = { navController.popBackStack() },
-                        onOpenDetails = { id, type ->
-                            navController.navigate(Screen.Details.createRoute(type, id))
-                        },
-                        onPlay = { item ->
-                            navController.navigate(
-                                Screen.Player.createRoute(
-                                    mediaType = item.mediaType,
-                                    animeId = item.tmdbId,
-                                    season = item.season ?: 0,
-                                    episode = item.episode ?: 0
-                                )
-                            )
                         }
                     )
                 }
@@ -414,7 +346,7 @@ fun AppNavigation(
                         onLocalMediaClick = { localMedia ->
                             navController.navigate(
                                 Screen.Player.createRoute(
-                                    mediaType = LOCAL_MEDIA_TYPE,
+                                    mediaType = "local",
                                     animeId = localMedia.id.toInt(),
                                     season = 0,
                                     episode = 0,
@@ -449,15 +381,7 @@ fun AppNavigation(
                     SettingsScreen(
                         onBackClick = { navController.popBackStack() },
                         onOpenMarketplace = { navController.navigate(Screen.Marketplace.route) },
-                        onOpenProfiles = { navController.navigate(Screen.Profiles.route) },
-                        onOpenVideoShaders = { navController.navigate(Screen.VideoShaders.route) },
-                        onOpenUpdates = { navController.navigate(Screen.Update.route) }
-                    )
-                }
-
-                composable(Screen.VideoShaders.route) {
-                    VideoShaderSettingsScreen(
-                        onBackClick = { navController.popBackStack() }
+                        onOpenProfiles = { navController.navigate(Screen.Profiles.route) }
                     )
                 }
 
@@ -584,95 +508,46 @@ fun AppNavigation(
                 )
             }
 
+            // Keeps the stream going while browsing; sits just above the floating toolbar. The
+            // toolbar is placed from the window edge, so stack on its measured height rather than
+            // on the navigation bar inset (which shrinks in dp at higher display densities).
             val showToolbar = showBottomBar && isCompact
-            val miniPlayerInsets = WindowInsets.safeDrawing.union(WindowInsets.navigationBarsIgnoringVisibility)
-            val safeBottom = miniPlayerInsets.asPaddingValues().calculateBottomPadding()
-            val floatingBottom = maxOf(ToolbarBottomOffset, safeBottom + 8.dp)
-            val floatingHeight = with(LocalDensity.current) {
-                if (toolbarHeightPx > 0) toolbarHeightPx.toDp() else 66.dp
+            val toolbarTop = with(LocalDensity.current) {
+                ToolbarBottomOffset + if (toolbarHeightPx > 0) toolbarHeightPx.toDp() else 66.dp
             }
-            val dockedHeight = with(LocalDensity.current) {
-                if (dockedBarHeightPx > 0) dockedBarHeightPx.toDp() else safeBottom + DockedBarFallbackHeight
-            }
-            // Keep the system clearance fixed while the card settles above the app's toolbar.
-            val miniPlayerBase = safeBottom + 8.dp
-            val miniPlayerBottom = when {
-                showToolbar && dockedNavBar -> dockedHeight + 8.dp
-                showToolbar -> floatingBottom + floatingHeight + 12.dp
-                else -> safeBottom + 16.dp
-            }
-            val miniPlayerLift by animateDpAsState(
-                targetValue = (miniPlayerBottom - miniPlayerBase).coerceAtLeast(0.dp),
-                animationSpec = ExpressiveMotion.spatialSpec(),
-                label = "Mini-player toolbar clearance"
-            )
-            val miniPlayerFade = ExpressiveMotion.finiteEffectsSpec()
             androidx.compose.animation.AnimatedVisibility(
-                visible = !isOnPlayer && !playerOnScreen && nowPlaying != null,
-                enter = fadeIn(miniPlayerFade),
-                exit = fadeOut(miniPlayerFade),
+                visible = !isOnPlayer && nowPlaying != null,
+                enter = slideInVertically { it } + fadeIn(),
+                exit = slideOutVertically { it } + fadeOut(),
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
-                    .windowInsetsPadding(miniPlayerInsets.only(WindowInsetsSides.Horizontal))
-                    .padding(start = 16.dp, end = 16.dp, bottom = miniPlayerBase)
-                    .offset { IntOffset(0, -miniPlayerLift.coerceAtLeast(0.dp).roundToPx()) }
+                    .then(
+                        if (showToolbar) Modifier.padding(bottom = toolbarTop + 12.dp)
+                        else Modifier.navigationBarsPadding().padding(bottom = 16.dp)
+                    )
+                    .padding(horizontal = 16.dp)
+                    // A phone-width bar on tablets instead of a strip across the whole window.
                     .widthIn(max = 560.dp)
             ) {
                 MiniPlayer(
                     viewModel = miniPlayerViewModel,
                     onExpand = { item ->
-                        playerFromMini = true
                         navController.navigate(
                             Screen.Player.createRoute(
                                 mediaType = item.mediaType,
                                 animeId = item.tmdbId,
                                 season = item.season,
                                 episode = item.episode,
-                                downloadId = item.downloadId,
-                                // A local file plays under its row id; reopen it as that file.
-                                localMediaId = item.tmdbId.toLong().takeIf { item.mediaType == LOCAL_MEDIA_TYPE }
+                                downloadId = item.downloadId
                             )
                         ) { launchSingleTop = true }
                     }
                 )
             }
 
-            // Standard bar docked to the bottom edge, chosen in Settings instead of the toolbar.
-            androidx.compose.animation.AnimatedVisibility(
-                visible = showToolbar && dockedNavBar,
-                enter = slideInVertically { it } + fadeIn(),
-                exit = slideOutVertically { it } + fadeOut(),
-                modifier = Modifier.align(Alignment.BottomCenter)
-            ) {
-                val currentIndex = bottomNavItems.indexOfFirst { screen ->
-                    currentDestination?.hierarchy?.any { it.route == screen.route } == true
-                }
-                ShortNavigationBar(
-                    modifier = Modifier.onSizeChanged { dockedBarHeightPx = it.height }
-                ) {
-                    bottomNavItems.forEachIndexed { index, screen ->
-                        val isSelected = index == currentIndex
-                        ShortNavigationBarItem(
-                            selected = isSelected,
-                            onClick = {
-                                if (isSelected && screen.route == Screen.Search.route) {
-                                    navController.currentBackStackEntry?.savedStateHandle?.set(
-                                        "focusSearch",
-                                        System.currentTimeMillis()
-                                    )
-                                }
-                                openTab(screen)
-                            },
-                            icon = { Icon(screen.icon!!, contentDescription = null) },
-                            label = { Text(screen.labelRes?.let { stringResource(it) } ?: screen.label) }
-                        )
-                    }
-                }
-            }
-
             // Expressive Floating Navigation for Mobile (Compact screens)
             androidx.compose.animation.AnimatedVisibility(
-                visible = showToolbar && !dockedNavBar,
+                visible = showBottomBar && isCompact,
                 enter = slideInVertically { it } + fadeIn(),
                 exit = slideOutVertically { it } + fadeOut(),
                 modifier = Modifier.align(Alignment.BottomCenter)
@@ -690,7 +565,7 @@ fun AppNavigation(
                 HorizontalFloatingToolbar(
                     expanded = true,
                     modifier = Modifier
-                        .padding(bottom = floatingBottom)
+                        .padding(bottom = ToolbarBottomOffset)
                         .onSizeChanged { toolbarHeightPx = it.height }
                         .pointerInput(Unit) {
                             detectHorizontalDragGestures(
@@ -721,7 +596,6 @@ fun AppNavigation(
                         bottomNavItems.forEachIndexed { index, screen ->
                             val isSelected = index == shownIndex
                             val onClick = {
-                                if (!isSelected) haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
                                 if (isSelected && screen.route == Screen.Search.route) {
                                     navController.currentBackStackEntry?.savedStateHandle?.set(
                                         "focusSearch",
@@ -777,9 +651,6 @@ fun AppNavigation(
 
 /** Gap between the floating toolbar and the bottom edge of the window. */
 private val ToolbarBottomOffset = 50.dp
-
-/** Height of the docked bar above the navigation bar inset, used until it has been measured. */
-private val DockedBarFallbackHeight = 64.dp
 
 @Composable
 private fun OfflineBanner(showDownloadsAction: Boolean, onOpenDownloads: () -> Unit) {

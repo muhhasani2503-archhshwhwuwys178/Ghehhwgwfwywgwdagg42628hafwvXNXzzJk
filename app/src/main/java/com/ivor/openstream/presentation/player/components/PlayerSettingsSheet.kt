@@ -7,13 +7,6 @@ import com.ivor.openstream.R
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.ivor.openstream.data.settings.CaptionEdge
-import com.ivor.openstream.data.settings.CaptionFont
-import com.ivor.openstream.data.settings.CaptionPlacement
-import com.ivor.openstream.data.settings.CaptionTextColor
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -38,8 +31,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -50,22 +41,17 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ClosedCaption
-import androidx.compose.material.icons.filled.CropFree
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.HighQuality
-import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.RecordVoiceOver
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import com.ivor.openstream.data.playback.VolumeBooster
-import com.ivor.openstream.data.settings.VideoShaderCustomization
-import com.ivor.openstream.data.settings.VideoShaderPreset
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
@@ -94,15 +80,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.focusable
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ivor.openstream.data.settings.CaptionStyleSettings
+import com.ivor.openstream.presentation.player.CaptionStyleSettings
 import com.ivor.openstream.presentation.player.ServersState
 import com.ivor.openstream.presentation.player.session.SleepTimer
 import com.ivor.openstream.data.remote.model.EpisodeDto
@@ -115,7 +95,6 @@ import com.ivor.openstream.presentation.player.sourceSummary
 import com.ivor.openstream.domain.model.VideoServer
 import com.ivor.openstream.ui.theme.ExpressiveShapes
 import java.util.Locale
-import kotlin.math.roundToInt
 
 /** A video rendition exposed by the current stream. */
 data class QualityOption(
@@ -188,7 +167,6 @@ enum class PlayerSettingsPage(val title: String, @StringRes val titleRes: Int) {
     AUDIO("Audio", R.string.sheet_audio),
     VOLUME_BOOST("Volume boost", R.string.sheet_volume_boost),
     QUALITY("Quality", R.string.sheet_quality),
-    SHADERS("Shaders", R.string.vpc_shaders),
     SPEED("Speed", R.string.sheet_speed),
     SUBTITLES("Subtitles", R.string.sheet_subtitles),
     CAPTIONS("Caption style", R.string.sheet_caption_style),
@@ -222,13 +200,7 @@ class PlayerSettingsModel(
     val currentEpisode: Int = 0,
     val episodeProgress: Map<Pair<Int, Int>, WatchProgress> = emptyMap(),
     val smoothMotion: SmoothMotion? = null,
-    val volumeBoostPercent: Int = 100,
-    /** The look the picture is drawn in; the master switch lives in Settings. */
-    val videoShaders: VideoShaderCustomization = VideoShaderCustomization(),
-    /** Whether the picture fills the screen, cropping the small band that does not fit. */
-    val zoomToFill: Boolean = false,
-    /** False when a fill would crop more of the picture than is worth losing, which hides the row. */
-    val zoomToFillAvailable: Boolean = false
+    val volumeBoostPercent: Int = 100
 )
 
 class PlayerSettingsActions(
@@ -243,11 +215,7 @@ class PlayerSettingsActions(
     val onEpisodeSelected: (EpisodeDto) -> Unit = {},
     val onSmoothMotionToggle: ((Boolean) -> Unit)? = null,
     val onVolumeBoostChange: (Int) -> Unit = {},
-    val onOpenExternalPlayer: (() -> Unit)? = null,
-    /** A shader slider mid-drag: on the picture now, stored on release. */
-    val onPreviewVideoShaders: (VideoShaderCustomization) -> Unit = {},
-    val onVideoShadersChange: (VideoShaderCustomization) -> Unit = {},
-    val onZoomToFillChange: (Boolean) -> Unit = {}
+    val onOpenExternalPlayer: (() -> Unit)? = null
 )
 
 /**
@@ -263,14 +231,14 @@ fun PlayerSettingsHost(
     model: PlayerSettingsModel,
     actions: PlayerSettingsActions,
     onDismiss: () -> Unit,
-    /** True on TV: render the side panel, never a ModalBottomSheet. */
-    tvControls: Boolean = false
+    /** TV: take focus when the panel opens so the D-pad can reach its rows. */
+    autoFocus: Boolean = false
 ) {
     PlayerPanelHost(
         visible = visible,
         isFullscreen = isFullscreen,
         onDismiss = onDismiss,
-        tvControls = tvControls
+        autoFocus = autoFocus
     ) { listModifier, onClose ->
         SettingsContent(
             initialPage = initialPage,
@@ -345,7 +313,6 @@ private fun ColumnScope.SettingsContent(
                     onOpenSources = { page = PlayerSettingsPage.SOURCES }
                 )
                 PlayerSettingsPage.SPEED -> speedPage(model, actions)
-                PlayerSettingsPage.SHADERS -> shadersPage(model, actions)
                 PlayerSettingsPage.SUBTITLES -> subtitlesPage(model, actions, onDone = goHome)
                 PlayerSettingsPage.CAPTIONS -> captionsPage(model, actions)
                 PlayerSettingsPage.SLEEP -> sleepPage(model, actions, onDone = goHome)
@@ -438,8 +405,7 @@ private fun LazyListScope.mainPage(
                 onClick = { onNavigate(PlayerSettingsPage.QUALITY) }
             )
         )
-        // Only where the GPU can run it: elsewhere the switch would read "on" and do nothing.
-        if (model.smoothMotion?.isSupported == true) {
+        if (model.smoothMotion != null) {
             val sm = model.smoothMotion
             add(
                 MainRow(
@@ -451,37 +417,6 @@ private fun LazyListScope.mainPage(
                         else stringResource(R.string.misc_off)
                     },
                     onClick = { actions.onSmoothMotionToggle?.invoke(!sm.enabled) }
-                )
-            )
-        }
-        add(
-            MainRow(
-                icon = Icons.Default.Palette,
-                key = "shaders",
-                title = { stringResource(R.string.vpc_shaders) },
-                value = {
-                    val shaders = model.videoShaders
-                    when {
-                        !shaders.masterEnabled -> stringResource(R.string.cz_video_shaders_off)
-                        shaders.activePreset != VideoShaderPreset.NONE ->
-                            stringResource(shaders.activePreset.titleRes)
-                        !shaders.isPictureNeutral -> stringResource(R.string.vpc_shaders_adjusted)
-                        else -> stringResource(R.string.cz_video_shaders_off)
-                    }
-                },
-                onClick = { onNavigate(PlayerSettingsPage.SHADERS) }
-            )
-        )
-        if (model.zoomToFillAvailable) {
-            add(
-                MainRow(
-                    icon = Icons.Default.CropFree,
-                    key = "zoom-to-fill",
-                    title = { stringResource(R.string.vp_zoom_to_fill) },
-                    value = {
-                        stringResource(if (model.zoomToFill) R.string.misc_on else R.string.misc_off)
-                    },
-                    onClick = { actions.onZoomToFillChange(!model.zoomToFill) }
                 )
             )
         }
@@ -1031,7 +966,6 @@ private fun LazyListScope.captionsPage(
     actions: PlayerSettingsActions
 ) {
     val settings = model.captionSettings
-    val change = actions.onCaptionSettingsChange
     item(key = "caption-preview") {
         Box(
             modifier = Modifier
@@ -1041,57 +975,17 @@ private fun LazyListScope.captionsPage(
                 .padding(vertical = 28.dp, horizontal = 16.dp),
             contentAlignment = Alignment.Center
         ) {
-            CaptionText(
+            Text(
                 text = stringResource(R.string.pf_where_going),
-                style = settings,
-                fontSize = settings.textSizeSp.sp
+                color = MaterialTheme.colorScheme.inverseOnSurface,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = settings.textSizeSp.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .background(MaterialTheme.colorScheme.scrim.copy(alpha = settings.backgroundOpacity), ExpressiveShapes.extraSmall)
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
             )
         }
-    }
-    item(key = "caption-color") {
-        CaptionChipRow(
-            title = stringResource(R.string.sheet_caption_color),
-            options = CaptionTextColor.entries,
-            selected = settings.textColor,
-            label = { stringResource(it.labelRes) },
-            onSelect = { change(settings.copy(textColor = it)) }
-        )
-    }
-    item(key = "caption-edge") {
-        CaptionChipRow(
-            title = stringResource(R.string.caption_edge),
-            options = CaptionEdge.entries,
-            selected = settings.edge,
-            label = { stringResource(it.labelRes) },
-            onSelect = { change(settings.copy(edge = it)) }
-        )
-    }
-    item(key = "caption-font") {
-        CaptionChipRow(
-            title = stringResource(R.string.caption_font),
-            options = CaptionFont.entries,
-            selected = settings.font,
-            label = { stringResource(it.labelRes) },
-            onSelect = { change(settings.copy(font = it)) }
-        )
-    }
-    item(key = "caption-weight") {
-        CaptionChipRow(
-            title = stringResource(R.string.caption_weight),
-            options = listOf(false, true),
-            selected = settings.bold,
-            label = { stringResource(if (it) R.string.caption_weight_bold else R.string.caption_weight_regular) },
-            onSelect = { change(settings.copy(bold = it)) }
-        )
-    }
-    item(key = "caption-placement") {
-        CaptionChipRow(
-            title = stringResource(R.string.caption_placement),
-            options = CaptionPlacement.entries,
-            selected = settings.placement,
-            label = { stringResource(it.labelRes) },
-            onSelect = { change(settings.copy(placement = it)) }
-        )
     }
     item(key = "caption-size") {
         LabeledSlider(
@@ -1099,7 +993,7 @@ private fun LazyListScope.captionsPage(
             valueLabel = "${settings.textSizeSp.toInt()} sp",
             value = settings.textSizeSp,
             range = CaptionStyleSettings.MIN_TEXT_SIZE_SP..CaptionStyleSettings.MAX_TEXT_SIZE_SP,
-            onChange = { change(settings.copy(textSizeSp = it)) }
+            onChange = { actions.onCaptionSettingsChange(settings.copy(textSizeSp = it)) }
         )
     }
     item(key = "caption-background") {
@@ -1108,197 +1002,10 @@ private fun LazyListScope.captionsPage(
             valueLabel = "${(settings.backgroundOpacity * 100).toInt()}%",
             value = settings.backgroundOpacity,
             range = 0f..1f,
-            onChange = { change(settings.copy(backgroundOpacity = it)) }
-        )
-    }
-    item(key = "caption-position") {
-        LabeledSlider(
-            label = stringResource(R.string.sheet_caption_position),
-            valueLabel = captionPositionLabel(settings.verticalOffset, settings.placement),
-            value = settings.verticalOffset,
-            range = CaptionStyleSettings.MIN_VERTICAL_OFFSET..CaptionStyleSettings.MAX_VERTICAL_OFFSET,
-            steps = CaptionStyleSettings.VERTICAL_OFFSET_STEPS,
-            onChange = { change(settings.copy(verticalOffset = it)) }
+            onChange = { actions.onCaptionSettingsChange(settings.copy(backgroundOpacity = it)) }
         )
     }
 }
-
-/** A titled row of equal chips, one per option, the selected one filled. */
-@Composable
-private fun <T> CaptionChipRow(
-    title: String,
-    options: List<T>,
-    selected: T,
-    label: @Composable (T) -> String,
-    onSelect: (T) -> Unit
-) {
-    Column(modifier = Modifier.padding(bottom = 8.dp)) {
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier
-                .padding(start = 4.dp, bottom = 8.dp)
-                .semantics { heading() }
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            options.forEach { option ->
-                val isSelected = option == selected
-                Surface(
-                    selected = isSelected,
-                    onClick = { onSelect(option) },
-                    shape = ExpressiveShapes.medium,
-                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
-                    contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = label(option),
-                            style = MaterialTheme.typography.labelLarge,
-                            textAlign = TextAlign.Center,
-                            // Four to a row in a side panel: longer translations take a second line.
-                            maxLines = 2,
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 10.dp)
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-// region Video shaders
-
-/**
- * The panel's Shaders page: the looks, the sliders that tune every built-in one, and a way back to
- * a neutral picture.
- *
- * Always offered. With shaders switched off it reads as no look and a neutral picture, and choosing
- * a look or moving a slider switches them on (Settings has the switch to turn them off again).
- */
-private fun LazyListScope.shadersPage(
-    model: PlayerSettingsModel,
-    actions: PlayerSettingsActions
-) {
-    // What is stored while switched off is not on the picture, so it is not shown either.
-    val settings = model.videoShaders.let { stored ->
-        if (stored.masterEnabled) {
-            stored
-        } else {
-            stored.selectPreset(VideoShaderPreset.NONE).copy(masterEnabled = true)
-        }
-    }
-    item(key = "shader-presets") {
-        // Four to a row: the names are one or two words on purpose, so a wider cell would only
-        // stretch them.
-        Column(
-            modifier = Modifier.padding(bottom = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            VideoShaderPreset.entries.chunked(4).forEach { row ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    row.forEach { preset ->
-                        PresetCell(
-                            preset = preset,
-                            selected = settings.activePreset == preset,
-                            onClick = {
-                                actions.onVideoShadersChange(settings.selectPreset(preset))
-                            },
-                            modifier = Modifier.weight(1f)
-                        )
-                    }
-                    // A last row of one keeps its cell the width of a full row's.
-                    repeat(4 - row.size) { Spacer(modifier = Modifier.weight(1f)) }
-                }
-            }
-        }
-    }
-    item(key = "shader-picture") {
-        Column(modifier = Modifier.padding(vertical = 8.dp)) {
-            ShaderPictureSliders(
-                settings = settings,
-                onPreview = actions.onPreviewVideoShaders,
-                onChange = actions.onVideoShadersChange
-            )
-        }
-    }
-    if (!settings.isPictureNeutral) {
-        item(key = "shader-reset") {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                TextButton(onClick = { actions.onVideoShadersChange(settings.withNeutralPicture()) }) {
-                    Icon(
-                        imageVector = Icons.Default.Refresh,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(stringResource(R.string.vs_reset_picture))
-                }
-            }
-        }
-    }
-}
-
-/**
- * A preset in the panel's grid: its icon over its name, filled with the accent while it is the one
- * on the picture. Rounded off, the cell is a chip; chosen, it squares up - the same pair of shapes
- * the sheet's own list items use.
- */
-@Composable
-private fun PresetCell(
-    preset: VideoShaderPreset,
-    selected: Boolean,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        selected = selected,
-        onClick = onClick,
-        shape = RoundedCornerShape(if (selected) 18.dp else 26.dp),
-        color = if (selected) {
-            MaterialTheme.colorScheme.primary
-        } else {
-            MaterialTheme.colorScheme.surfaceContainer
-        },
-        contentColor = if (selected) {
-            MaterialTheme.colorScheme.onPrimary
-        } else {
-            MaterialTheme.colorScheme.onSurface
-        },
-        modifier = modifier
-    ) {
-        Column(
-            modifier = Modifier.padding(vertical = 10.dp, horizontal = 4.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
-        ) {
-            Icon(
-                imageVector = preset.icon,
-                contentDescription = null,
-                modifier = Modifier.size(22.dp)
-            )
-            Text(
-                text = stringResource(preset.titleRes),
-                style = MaterialTheme.typography.labelSmall,
-                fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-// endregion
 
 @Composable
 private fun LabeledSlider(
@@ -1306,35 +1013,9 @@ private fun LabeledSlider(
     valueLabel: String,
     value: Float,
     range: ClosedFloatingPointRange<Float>,
-    onChange: (Float) -> Unit,
-    /** Discrete stops between the ends of [range]; 0 keeps the slider continuous. */
-    steps: Int = 0
+    onChange: (Float) -> Unit
 ) {
-    Column(
-        modifier = Modifier
-            .padding(horizontal = 8.dp, vertical = 4.dp)
-            // TV: a Slider alone is a touch control. Giving the row focus and letting
-            // the D-pad step the value makes the same control remote-operable on a
-            // TV, without changing how it behaves under touch on a phone.
-            .focusable()
-            .onKeyEvent { event ->
-                val step = (range.endInclusive - range.start) / if (steps > 0) steps + 1f else 40f
-                when (event.type) {
-                    KeyEventType.KeyDown -> when (event.key) {
-                        Key.DirectionRight -> {
-                            onChange(snapToStep(value + step, step, range, steps))
-                            true
-                        }
-                        Key.DirectionLeft -> {
-                            onChange(snapToStep(value - step, step, range, steps))
-                            true
-                        }
-                        else -> false
-                    }
-                    else -> false
-                }
-            }
-    ) {
+    Column(modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
         Row(modifier = Modifier.fillMaxWidth()) {
             Text(label, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
             Text(
@@ -1346,7 +1027,7 @@ private fun LabeledSlider(
         }
         // State-based Slider, matching the player timeline; the parent stays the source
         // of truth except while the user is dragging.
-        val labeledSliderState = rememberSliderState(value, steps, range)
+        val labeledSliderState = rememberSliderState(value, 0, range)
         LaunchedEffect(value) {
             if (labeledSliderState.value != value) labeledSliderState.value = value
         }
@@ -1359,21 +1040,6 @@ private fun LabeledSlider(
             onValueChangeFinished = null
         )
     }
-}
-
-/** Clamps a D-pad step into [range], landing exactly on a stop when the slider has [steps]. */
-private fun snapToStep(
-    target: Float,
-    step: Float,
-    range: ClosedFloatingPointRange<Float>,
-    steps: Int
-): Float {
-    val snapped = if (steps > 0) {
-        range.start + ((target - range.start) / step).roundToInt() * step
-    } else {
-        target
-    }
-    return snapped.coerceIn(range.start, range.endInclusive)
 }
 
 // endregion

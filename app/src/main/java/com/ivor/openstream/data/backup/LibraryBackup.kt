@@ -15,7 +15,6 @@ import com.ivor.openstream.data.repository.ProfileRepository
 import com.ivor.openstream.data.settings.AppSettings
 import com.ivor.openstream.data.settings.AppSettingsStore
 import com.ivor.openstream.data.settings.DnsProvider
-import com.ivor.openstream.data.settings.NavBarStyle
 import com.ivor.openstream.data.settings.PipAction
 import com.ivor.openstream.data.settings.SourceSearchMode
 import com.ivor.openstream.data.settings.ThemeMode
@@ -263,13 +262,12 @@ private fun HiddenTitleEntity.toBackup() = BackupHidden(tmdbId, mediaType, title
 private data class BackupSettings(
     val themeMode: String? = null,
     val dynamicColor: Boolean? = null,
-    val amoledBlack: Boolean? = null,
-    val navBarStyle: String? = null,
     val dnsProvider: String? = null,
     val wifiOnlyDownloads: Boolean? = null,
     val seekStepSeconds: Int? = null,
     val defaultSpeed: Float? = null,
     val autoPlayNext: Boolean? = null,
+    val streamMaxHeight: Int? = null,
     val showSkipButton: Boolean? = null,
     val downloadMaxHeight: Int? = null,
     val pipLeftAction: String? = null,
@@ -285,13 +283,12 @@ private data class BackupSettings(
     fun applyTo(current: AppSettings) = current.copy(
         themeMode = ThemeMode.entries.firstOrNull { it.name == themeMode } ?: current.themeMode,
         dynamicColor = dynamicColor ?: current.dynamicColor,
-        amoledBlack = amoledBlack ?: current.amoledBlack,
-        navBarStyle = NavBarStyle.entries.firstOrNull { it.name == navBarStyle } ?: current.navBarStyle,
         dnsProvider = DnsProvider.entries.firstOrNull { it.name == dnsProvider } ?: current.dnsProvider,
         wifiOnlyDownloads = wifiOnlyDownloads ?: current.wifiOnlyDownloads,
         seekStepSeconds = seekStepSeconds?.takeIf { it in AppSettings.SEEK_STEPS } ?: current.seekStepSeconds,
         defaultSpeed = defaultSpeed?.takeIf { it in AppSettings.DEFAULT_SPEEDS } ?: current.defaultSpeed,
         autoPlayNext = autoPlayNext ?: current.autoPlayNext,
+        streamMaxHeight = streamMaxHeight?.takeIf { it in AppSettings.STREAM_CAPS } ?: current.streamMaxHeight,
         showSkipButton = showSkipButton ?: current.showSkipButton,
         downloadMaxHeight = downloadMaxHeight?.takeIf { it in AppSettings.DOWNLOAD_HEIGHTS } ?: current.downloadMaxHeight,
         pipLeftAction = PipAction.entries.firstOrNull { it.name == pipLeftAction } ?: current.pipLeftAction,
@@ -309,13 +306,12 @@ private data class BackupSettings(
 private fun AppSettings.toBackup() = BackupSettings(
     themeMode = themeMode.name,
     dynamicColor = dynamicColor,
-    amoledBlack = amoledBlack,
-    navBarStyle = navBarStyle.name,
     dnsProvider = dnsProvider.name,
     wifiOnlyDownloads = wifiOnlyDownloads,
     seekStepSeconds = seekStepSeconds,
     defaultSpeed = defaultSpeed,
     autoPlayNext = autoPlayNext,
+    streamMaxHeight = streamMaxHeight,
     showSkipButton = showSkipButton,
     downloadMaxHeight = downloadMaxHeight,
     pipLeftAction = pipLeftAction.name,

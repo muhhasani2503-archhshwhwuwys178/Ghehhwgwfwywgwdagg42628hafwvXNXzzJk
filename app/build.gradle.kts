@@ -1,4 +1,3 @@
-
 import java.util.Properties
 
 plugins {
@@ -9,18 +8,10 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-val releaseKeystorePath =
-    providers.environmentVariable("CLOUDPLAY_KEYSTORE_PATH").orNull
-
-val releaseKeystorePassword =
-    providers.environmentVariable("CLOUDPLAY_KEYSTORE_PASSWORD").orNull
-
-val releaseKeyAlias =
-    providers.environmentVariable("CLOUDPLAY_KEY_ALIAS").orNull
-
-val releaseKeyPassword =
-    providers.environmentVariable("CLOUDPLAY_KEY_PASSWORD").orNull
-
+val releaseKeystorePath = providers.environmentVariable("OPENSTREAM_KEYSTORE_PATH").orNull
+val releaseKeystorePassword = providers.environmentVariable("OPENSTREAM_KEYSTORE_PASSWORD").orNull
+val releaseKeyAlias = providers.environmentVariable("OPENSTREAM_KEY_ALIAS").orNull
+val releaseKeyPassword = providers.environmentVariable("OPENSTREAM_KEY_PASSWORD").orNull
 val hasReleaseSigning = listOf(
     releaseKeystorePath,
     releaseKeystorePassword,
@@ -36,16 +27,14 @@ android {
         applicationId = "com.ivor.openstream"
         minSdk = 26
         targetSdk = 36
-        versionCode = 8
-        versionName = "2.3"
+        versionCode = 7
+        versionName = "2.2"
 
         val localProperties = Properties()
         val localPropertiesFile = rootProject.file("local.properties")
-
         if (localPropertiesFile.exists()) {
             localProperties.load(localPropertiesFile.inputStream())
         }
-
         val tmdbApiKey = listOfNotNull(
             localProperties.getProperty("TMDB_API_KEY"),
             providers.environmentVariable("TMDB_API_KEY").orNull
@@ -55,30 +44,15 @@ android {
             .ifBlank { "DEMO_KEY" }
             .replace("\\", "\\\\")
             .replace("\"", "\\\"")
-
         val vidkingApiBaseUrl = localProperties
-            .getProperty(
-                "VIDKING_API_BASE_URL",
-                "https://api.speedracelight.com"
-            )
+            .getProperty("VIDKING_API_BASE_URL", "https://api.speedracelight.com")
             .replace("\\", "\\\\")
             .replace("\"", "\\\"")
 
-        buildConfigField(
-            "String",
-            "TMDB_API_KEY",
-            "\"$tmdbApiKey\""
-        )
+        buildConfigField("String", "TMDB_API_KEY", "\"$tmdbApiKey\"")
+        buildConfigField("String", "VIDKING_API_BASE_URL", "\"$vidkingApiBaseUrl\"")
 
-        buildConfigField(
-            "String",
-            "VIDKING_API_BASE_URL",
-            "\"$vidkingApiBaseUrl\""
-        )
-
-        testInstrumentationRunner =
-            "androidx.test.runner.AndroidJUnitRunner"
-
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -96,9 +70,7 @@ android {
     signingConfigs {
         if (hasReleaseSigning) {
             create("release") {
-                storeFile = rootProject.file(
-                    requireNotNull(releaseKeystorePath)
-                )
+                storeFile = rootProject.file(requireNotNull(releaseKeystorePath))
                 storePassword = releaseKeystorePassword
                 keyAlias = releaseKeyAlias
                 keyPassword = releaseKeyPassword
@@ -109,44 +81,41 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = true
+            // Strip dead library resources (AppCompat/Material/Cast/ExoPlayer
+            // layouts, drawables and strings the app never uses).
             isShrinkResources = true
-
             signingConfig = signingConfigs.findByName("release")
-
             proguardFiles(
-                getDefaultProguardFile(
-                    "proguard-android-optimize.txt"
-                ),
+                getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
         }
-
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }
     }
-
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-
     buildFeatures {
         compose = true
         buildConfig = true
     }
-
+    // Keep only the locales the app actually translates (values/ + values-XX).
+    // Without this, every library (AppCompat, Material, GMS, ExoPlayer) ships
+    // ~95 extra languages into resources.arsc (~1MB waste).
     androidResources {
         localeFilters += listOf(
             "en", "ar", "de", "es", "fr", "hi", "it", "ja",
             "ko", "pt", "pt-rBR", "ru", "uk", "zh-rCN"
         )
     }
-
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            // Drop duplicated license/version files every library jar brings.
             excludes += "META-INF/**/LICENSE.txt"
             excludes += "META-INF/**/*.version"
             excludes += "META-INF/**/*.md"
@@ -159,9 +128,8 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.lifecycle.runtime.ktx)
-    implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.activity.compose)
-
+    
     // Compose BOM & UI
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
@@ -178,13 +146,14 @@ dependencies {
 
     // Image Loading
     implementation(libs.coil.compose)
-    implementation(libs.androidx.tv.material)
     implementation(libs.coil.network.okhttp)
 
     // Networking
     implementation(libs.retrofit)
     implementation(libs.retrofit.converter.kotlinx.serialization)
     implementation(libs.okhttp)
+    // Debug-only: verbose HTTP logging. Release uses a no-op (see
+    // src/debug/.../LoggingInterceptorFactory.kt vs src/release/...).
     debugImplementation(libs.okhttp.logging.interceptor)
     implementation(libs.okhttp.dnsoverhttps)
     implementation(libs.kotlinx.serialization.json)
@@ -206,7 +175,7 @@ dependencies {
     implementation(libs.androidx.media3.cast)
     implementation(libs.androidx.media3.session)
 
-    // SmoothMotion
+    // SmoothMotion (Video Frame Interpolation)
     implementation(libs.smoothmotion.media3)
     implementation(libs.smoothmotion.ui)
 
@@ -215,7 +184,6 @@ dependencies {
 
     // Testing
     testImplementation(libs.junit)
-    testImplementation(libs.okhttp.mockwebserver)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

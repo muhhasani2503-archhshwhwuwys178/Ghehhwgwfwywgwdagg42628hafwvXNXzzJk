@@ -1,191 +1,149 @@
 package com.ivor.openstream.presentation.tv
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
-import androidx.tv.material3.Icon
-import androidx.tv.material3.OutlinedButton
+import coil3.compose.AsyncImage
 import com.ivor.openstream.R
 import com.ivor.openstream.data.remote.model.AnimeDto
 import com.ivor.openstream.domain.model.WatchProgress
 import com.ivor.openstream.presentation.home.HomeRail
 import com.ivor.openstream.presentation.home.HomeUiState
 import com.ivor.openstream.presentation.home.HomeViewModel
-import kotlinx.coroutines.flow.debounce
+import com.ivor.openstream.presentation.home.RailStyle
+import kotlinx.coroutines.launch
+import java.util.Locale
 
-/** What the info panel above the rows describes: the featured title, or the card in focus. */
-private sealed interface HomeFocus {
-    data class Title(val item: AnimeDto) : HomeFocus
-    data class Resume(val progress: WatchProgress) : HomeFocus
-}
-
-private fun AnimeDto.tvMediaType(): String = mediaType ?: if (isMovie) "movie" else "tv"
+private const val IMAGE_BASE = "https://image.tmdb.org/t/p/w500"
+private const val HERO_IMAGE_BASE = "https://image.tmdb.org/t/p/w1280"
 
 /**
- * TV Home, laid out like the platform's own launchers: the backdrop and the info panel at the top
- * follow the card in focus, the featured title's Play and Details buttons sit in that panel, and
- * the rows below scroll so the row in focus always lands in the same place.
+ * Leanback home: a compact cinematic hero above horizontal rails.
+ *
+ * Sized entirely from [LocalTvDimens] rather than dp literals, because the
+ * phone scale is what made the old build feel enormous at 10 feet. The hero is
+ * deliberately short (a fraction of the window, not 420 dp) so at least one
+ * full rail is visible on screen at all times; the viewer should never have to
+ * scroll to find out what the app has.
  */
-@OptIn(ExperimentalFoundationApi::class, kotlinx.coroutines.FlowPreview::class)
 @Composable
 fun TvHomeScreen(
     onOpenTitle: (mediaType: String, id: Int) -> Unit,
-    onPlay: (mediaType: String, id: Int, season: Int, episode: Int) -> Unit,
+    onResume: (WatchProgress) -> Unit,
+    onProviders: () -> Unit,
+    onSearch: () -> Unit,
+    onSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val continueWatching by viewModel.continueWatching.collectAsState()
+    val animated = rememberTvAnimated()
+    val dimens = LocalTvDimens.current
 
-    when (val state = uiState) {
-        HomeUiState.Loading -> TvLoading()
-        is HomeUiState.Error -> TvErrorState(onRetry = viewModel::refresh)
-        is HomeUiState.Success -> {
-            val featured = remember(state.hero) { state.hero.firstOrNull { it.backdropPath != null } }
-            var focus by remember { mutableStateOf<HomeFocus?>(null) }
-            // Moving quickly along a row should not flash every backdrop on the way.
-            val shown by produceState<HomeFocus?>(featured?.let { HomeFocus.Title(it) }, featured) {
-                snapshotFlow { focus ?: featured?.let { HomeFocus.Title(it) } }
-                    .debounce(180)
-                    .collect { value = it }
-            }
-            val featuredProgress = featured?.let { hero -> continueWatching.firstOrNull { it.tmdbId == hero.id } }
+    fun AnimeDto.tvMediaType(): String = mediaType ?: if (isMovie) "movie" else "tv"
 
-            val playRequester = remember { FocusRequester() }
-            LaunchedEffect(Unit) { runCatching { playRequester.requestFocus() } }
+    val heroItem: AnimeDto? = (uiState as? HomeUiState.Success)
+        ?.hero?.firstOrNull { it.backdropPath != null }
+    val heroProgress: WatchProgress? = heroItem?.let { hero ->
+        continueWatching.firstOrNull { it.tmdbId == hero.id && !it.isMovie }
+    }
 
-            BoxWithConstraints(modifier.fillMaxSize()) {
-                val panelHeight = maxHeight * 0.5f
-                TvBackdrop(
-                    url = shown.backdropUrl(),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .fillMaxHeight(0.78f)
-                        .align(Alignment.TopEnd)
-                )
-                TvBackdropScrims()
+    // Land the remote on something specific the moment the screen appears.
+    // Without this the D-pad has no focused node and every key press is a no-op.
+    val playRequester = remember { androidx.compose.ui.focus.FocusRequester() }
+    val railRequester = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(heroItem?.id, uiState) {
+        runCatching { playRequester.requestFocus() }
+            .recoverCatching { railRequester.requestFocus() }
+    }
 
-                Column(Modifier.fillMaxSize()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(panelHeight)
-                            .padding(start = TvLayout.ContentStart, end = TvLayout.ContentEnd, bottom = 12.dp),
-                        contentAlignment = Alignment.BottomStart
-                    ) {
-                        Column {
-                            InfoPanel(shown)
-                            if (featured != null) {
-                                // Hidden while a card has focus but still focusable, so Up from the
-                                // first row lands here and brings them back.
-                                val buttonsAlpha by animateFloatAsState(if (focus == null) 1f else 0f, label = "buttons")
-                                Spacer(Modifier.height(16.dp))
-                                FeaturedButtons(
-                                    progress = featuredProgress,
-                                    playRequester = playRequester,
-                                    modifier = Modifier
-                                        .alpha(buttonsAlpha)
-                                        .onFocusChanged { if (it.hasFocus) focus = null },
-                                    onPlay = {
-                                        val progress = featuredProgress
-                                        if (progress != null) {
-                                            onPlay(progress.mediaType, progress.tmdbId, progress.season, progress.episode)
-                                        } else {
-                                            onPlay(featured.tvMediaType(), featured.id, 1, 1)
-                                        }
-                                    },
-                                    onDetails = { onOpenTitle(featured.tvMediaType(), featured.id) }
-                                )
-                            }
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .padding(bottom = dimens.paddingMedium)
+    ) {
+        when (val state = uiState) {
+            HomeUiState.Loading -> TvLoading()
+
+            is HomeUiState.Error -> TvErrorState(onRetry = viewModel::refresh)
+
+            is HomeUiState.Success -> {
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(bottom = dimens.paddingLarge),
+                    verticalArrangement = Arrangement.spacedBy(dimens.rowGap)
+                ) {
+                    if (heroItem != null) {
+                        item(key = "hero") {
+                            TvHero(
+                                item = heroItem,
+                                progress = heroProgress,
+                                animated = animated,
+                                playRequester = playRequester,
+                                onResume = { heroProgress?.let(onResume) },
+                                onOpenDetails = { onOpenTitle(heroItem.tvMediaType(), heroItem.id) }
+                            )
                         }
                     }
-
-                    val headerSpace = with(LocalDensity.current) { 40.dp.toPx() }
-                    val rowPivot = remember(headerSpace) { tvRowPivot(headerSpace) }
-                    val defaultSpec = LocalBringIntoViewSpec.current
-                    CompositionLocalProvider(LocalBringIntoViewSpec provides rowPivot) {
-                        LazyColumn(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .weight(1f),
-                            contentPadding = PaddingValues(bottom = 48.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            if (continueWatching.isNotEmpty()) {
-                                item(key = "continue") {
-                                    // Rows scroll sideways the usual way; only the column pivots.
-                                    CompositionLocalProvider(LocalBringIntoViewSpec provides defaultSpec) {
-                                        TvRail(title = stringResource(R.string.home_continue_watching)) {
-                                            items(continueWatching, key = { "cw:${it.mediaType}:${it.tmdbId}" }) { progress ->
-                                                ContinueCard(
-                                                    progress = progress,
-                                                    onClick = {
-                                                        onPlay(progress.mediaType, progress.tmdbId, progress.season, progress.episode)
-                                                    },
-                                                    onFocused = { focus = HomeFocus.Resume(progress) }
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            items(state.rails.filter { it.items.isNotEmpty() }, key = { "rail:${it.key}" }) { rail ->
-                                CompositionLocalProvider(LocalBringIntoViewSpec provides defaultSpec) {
-                                    TitleRail(
-                                        rail = rail,
-                                        onOpen = { onOpenTitle(it.tvMediaType(), it.id) },
-                                        onFocused = { focus = HomeFocus.Title(it) }
-                                    )
-                                }
-                            }
+                    if (continueWatching.isNotEmpty()) {
+                        item(key = "continue") {
+                            TvProgressRail(
+                                title = stringResource(R.string.home_continue_watching),
+                                items = continueWatching,
+                                animated = animated,
+                                firstItemRequester = railRequester,
+                                onOpen = { onResume(it) }
+                            )
+                        }
+                    }
+                    items(state.rails, key = { "rail:${it.key}" }) { rail ->
+                        if (rail.items.isNotEmpty()) {
+                            TvAnimeRail(
+                                title = rail.title,
+                                style = rail.style,
+                                items = rail.items,
+                                animated = animated,
+                                onOpen = { onOpenTitle(it.tvMediaType(), it.id) }
+                            )
                         }
                     }
                 }
@@ -194,150 +152,333 @@ fun TvHomeScreen(
     }
 }
 
-private fun HomeFocus?.backdropUrl(): String? = when (this) {
-    is HomeFocus.Title -> (item.backdropPath ?: item.posterPath)?.let { "$TV_BACKDROP_BASE$it" }
-    is HomeFocus.Resume -> (progress.backdropPath ?: progress.stillPath)?.let { "$TV_BACKDROP_BASE$it" }
-    null -> null
-}
-
+/**
+ * The hero: a backdrop with the title and actions over a scrim.
+ *
+ * Height comes from [TvDimens.heroHeight], which is a fraction of the window,
+ * so this never eats the screen the way a fixed 420 dp block did on a 536 dp
+ * window.
+ */
 @Composable
-private fun InfoPanel(shown: HomeFocus?) {
-    AnimatedContent(
-        targetState = shown,
-        transitionSpec = { fadeIn() togetherWith fadeOut() },
-        contentKey = {
-            when (it) {
-                is HomeFocus.Title -> "t${it.item.id}"
-                is HomeFocus.Resume -> "r${it.progress.tmdbId}"
-                null -> "none"
-            }
-        },
-        label = "info"
-    ) { target ->
-        Column(Modifier.width(460.dp)) {
-            when (target) {
-                is HomeFocus.Title -> {
-                    val item = target.item
-                    Text(
-                        text = item.name,
-                        style = MaterialTheme.typography.displaySmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    MetaLine(
-                        listOfNotNull(
-                            item.date.take(4).takeIf { it.isNotBlank() },
-                            item.voteAverage?.takeIf { it > 0 }?.let { "★ %.1f".format(it) },
-                            stringResource(if (item.isMovie) R.string.details_movie else R.string.search_filter_series)
-                        )
-                    )
-                    item.overview?.takeIf { it.isNotBlank() }?.let { overview ->
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            text = overview,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 3,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
-                is HomeFocus.Resume -> {
-                    val progress = target.progress
-                    Text(
-                        text = progress.title,
-                        style = MaterialTheme.typography.displaySmall,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    MetaLine(
-                        listOfNotNull(
-                            if (progress.isMovie) null else stringResource(R.string.li_episode_code, progress.season, progress.episode),
-                            progress.episodeTitle?.takeIf { it.isNotBlank() },
-                            stringResource(R.string.home_continue_watching)
-                        )
-                    )
-                }
-                null -> Unit
-            }
-        }
-    }
-}
-
-@Composable
-private fun MetaLine(parts: List<String>) {
-    Text(
-        text = parts.joinToString("  ·  "),
-        style = MaterialTheme.typography.titleMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        maxLines = 1,
-        overflow = TextOverflow.Ellipsis
-    )
-}
-
-@Composable
-private fun FeaturedButtons(
+private fun TvHero(
+    item: AnimeDto,
     progress: WatchProgress?,
-    playRequester: FocusRequester,
-    onPlay: () -> Unit,
-    onDetails: () -> Unit,
-    modifier: Modifier = Modifier
+    animated: Boolean,
+    playRequester: androidx.compose.ui.focus.FocusRequester,
+    onResume: () -> Unit,
+    onOpenDetails: () -> Unit
 ) {
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Button(
-            onClick = onPlay,
-            modifier = Modifier.focusRequester(playRequester),
-            contentPadding = ButtonDefaults.ButtonWithIconContentPadding
+    val dimens = LocalTvDimens.current
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(dimens.heroHeight)
+            .padding(horizontal = dimens.gutter)
+            .clip(MaterialTheme.shapes.extraLarge)
+    ) {
+        AsyncImage(
+            model = item.backdropPath?.let { "$HERO_IMAGE_BASE$it" },
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.horizontalGradient(
+                        0f to MaterialTheme.colorScheme.scrim.copy(alpha = 0.9f),
+                        0.5f to MaterialTheme.colorScheme.scrim.copy(alpha = 0.55f),
+                        1f to Color.Transparent
+                    )
+                )
+        )
+        Column(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .fillMaxWidth(0.52f)
+                .padding(dimens.paddingLarge),
+            verticalArrangement = Arrangement.Center
         ) {
-            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-            androidx.tv.material3.Text(
-                if (progress != null && !progress.isMovie) {
-                    stringResource(R.string.cd_resume) + "  " +
-                        stringResource(R.string.li_episode_code, progress.season, progress.episode)
-                } else {
-                    stringResource(if (progress != null) R.string.cd_resume else R.string.details_play)
+            Text(
+                text = item.name,
+                style = MaterialTheme.typography.displaySmall,
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis
+            )
+            item.voteAverage?.takeIf { it > 0 }?.let { rating ->
+                Row(
+                    modifier = Modifier.padding(top = dimens.paddingSmall),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Default.Star,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.height(dimens.gutterTight / 2)
+                    )
+                    Text(
+                        text = String.format(Locale.US, " %.1f", rating),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color.White.copy(alpha = 0.85f)
+                    )
                 }
+            }
+            Row(modifier = Modifier.padding(top = dimens.paddingMedium)) {
+                if (progress != null) {
+                    TvButton(onClick = onResume, focusRequester = playRequester) {
+                        Icon(Icons.Default.PlayArrow, contentDescription = null)
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.cd_resume), style = MaterialTheme.typography.titleMedium)
+                    }
+                    Spacer(Modifier.width(dimens.paddingSmall))
+                }
+                TvOutlinedButton(onClick = onOpenDetails) {
+                    Text(stringResource(R.string.st_details), style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
+    }
+}
+
+/** Continue watching: landscape cards with a progress bar. */
+@Composable
+private fun TvProgressRail(
+    title: String,
+    items: List<WatchProgress>,
+    animated: Boolean,
+    firstItemRequester: androidx.compose.ui.focus.FocusRequester,
+    onOpen: (WatchProgress) -> Unit
+) {
+    TvRailHeader(title)
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = LocalTvDimens.current.gutter),
+        horizontalArrangement = Arrangement.spacedBy(LocalTvDimens.current.railGap)
+    ) {
+        itemsIndexed(
+            items,
+            key = { _, item -> "cw:${item.mediaType}:${item.tmdbId}:${item.season}:${item.episode}" }
+        ) { index, item ->
+            TvLandscapeCard(
+                imageUrl = item.backdropPath?.let { "$IMAGE_BASE$it" },
+                title = item.title,
+                subtitle = if (item.isMovie) null else "S${item.season} · E${item.episode}",
+                progress = item.fraction.takeIf { it > 0f },
+                animated = animated,
+                focusRequester = if (index == 0) firstItemRequester else null,
+                onClick = { onOpen(item) }
             )
         }
-        OutlinedButton(
-            onClick = onDetails,
-            contentPadding = ButtonDefaults.ButtonWithIconContentPadding
-        ) {
-            Icon(Icons.Default.Info, contentDescription = null, modifier = Modifier.size(ButtonDefaults.IconSize))
-            Spacer(Modifier.width(ButtonDefaults.IconSpacing))
-            androidx.tv.material3.Text(stringResource(R.string.st_details))
+    }
+}
+
+/** One catalogue rail, poster or landscape depending on its style. */
+@Composable
+internal fun TvAnimeRail(
+    title: String,
+    style: RailStyle,
+    items: List<AnimeDto>,
+    animated: Boolean,
+    onOpen: (AnimeDto) -> Unit
+) {
+    val dimens = LocalTvDimens.current
+    TvRailHeader(title)
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = dimens.gutter),
+        horizontalArrangement = Arrangement.spacedBy(dimens.railGap)
+    ) {
+        items(items, key = { "rail:${it.mediaType}:${it.id}" }) { item ->
+            when (style) {
+                RailStyle.LANDSCAPE -> TvLandscapeCard(
+                    imageUrl = item.backdropPath?.let { "$IMAGE_BASE$it" }
+                        ?: item.posterPath?.let { "$IMAGE_BASE$it" },
+                    title = item.name,
+                    subtitle = item.date.take(4).takeIf { it.length == 4 },
+                    progress = null,
+                    animated = animated,
+                    onClick = { onOpen(item) }
+                )
+
+                else -> TvPosterCard(
+                    imageUrl = item.posterPath?.let { "$IMAGE_BASE$it" }
+                        ?: item.backdropPath?.let { "$IMAGE_BASE$it" },
+                    title = item.name,
+                    animated = animated,
+                    onClick = { onOpen(item) }
+                )
+            }
         }
     }
 }
 
 @Composable
-private fun ContinueCard(progress: WatchProgress, onClick: () -> Unit, onFocused: () -> Unit) {
-    TvLandscapeCard(
-        title = progress.title,
-        subtitle = if (progress.isMovie) null else {
-            stringResource(R.string.li_episode_code, progress.season, progress.episode) +
-                (progress.episodeTitle?.takeIf { it.isNotBlank() }?.let { " · $it" } ?: "")
-        },
-        imageUrl = (progress.stillPath ?: progress.backdropPath)?.let { "$TV_STILL_BASE$it" },
-        progress = progress.fraction.takeIf { it > 0f },
-        onClick = onClick,
-        onFocused = onFocused
+internal fun TvRailHeader(title: String) {
+    val dimens = LocalTvDimens.current
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = Modifier.padding(horizontal = dimens.gutter)
     )
 }
 
+/**
+ * A landscape card.
+ *
+ * The whole card (image + label) is one focus target, and it scrolls itself
+ * into view on focus: the manual bring-into-view is what previously fought the
+ * rail's own scroll and left the highlight off screen.
+ */
 @Composable
-private fun TitleRail(rail: HomeRail, onOpen: (AnimeDto) -> Unit, onFocused: (AnimeDto) -> Unit) {
-    TvRail(title = rail.title) {
-        items(rail.items, key = { "${rail.key}:${it.id}" }) { item ->
-            TvPosterCard(
-                title = item.name,
-                posterPath = item.posterPath,
-                onClick = { onOpen(item) },
-                onFocused = { onFocused(item) }
+private fun TvLandscapeCard(
+    imageUrl: String?,
+    title: String,
+    subtitle: String?,
+    progress: Float?,
+    animated: Boolean,
+    onClick: () -> Unit,
+    focusRequester: androidx.compose.ui.focus.FocusRequester? = null
+) {
+    val dimens = LocalTvDimens.current
+    val focused = rememberTvFocused()
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
+
+    TvCard(
+        focused = focused.value,
+        animated = animated,
+        onClick = onClick,
+        focusRequester = focusRequester,
+        onFocused = {
+            focused.value = true
+            scope.launch { runCatching { bringIntoViewRequester.bringIntoView() } }
+        },
+        onBlurred = { focused.value = false }
+    ) {
+        Column(
+            modifier = Modifier
+                .width(dimens.cardWidth)
+                .bringIntoViewRequester(bringIntoViewRequester)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(dimens.cardImageHeight)
+            ) {
+                if (imageUrl != null) {
+                    AsyncImage(
+                        model = imageUrl,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                if (progress != null) {
+                    androidx.compose.material3.LinearProgressIndicator(
+                        progress = { progress.coerceIn(0f, 1f) },
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .fillMaxWidth()
+                    )
+                }
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = dimens.paddingSmall / 2)
             )
+            subtitle?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+/** A poster card, for the rails the catalogue marks as poster style. */
+@Composable
+private fun TvPosterCard(
+    imageUrl: String?,
+    title: String,
+    animated: Boolean,
+    onClick: () -> Unit
+) {
+    val dimens = LocalTvDimens.current
+    val focused = rememberTvFocused()
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
+
+    TvCard(
+        focused = focused.value,
+        animated = animated,
+        onClick = onClick,
+        onFocused = {
+            focused.value = true
+            scope.launch { runCatching { bringIntoViewRequester.bringIntoView() } }
+        },
+        onBlurred = { focused.value = false }
+    ) {
+        Column(
+            modifier = Modifier
+                .width(dimens.cardWidth * 0.66f)
+                .bringIntoViewRequester(bringIntoViewRequester)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(dimens.cardWidth * 0.66f * 1.5f)
+            ) {
+                if (imageUrl != null) {
+                    AsyncImage(
+                        model = imageUrl,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = dimens.paddingSmall / 2)
+            )
+        }
+    }
+}
+
+@Composable
+internal fun TvErrorState(onRetry: () -> Unit) {
+    val dimens = LocalTvDimens.current
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(dimens.gutter),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = stringResource(R.string.st_could_not_catalog),
+            style = MaterialTheme.typography.headlineSmall
+        )
+        Spacer(Modifier.height(dimens.paddingSmall))
+        Text(
+            text = stringResource(R.string.home_check_connection),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Spacer(Modifier.height(dimens.paddingLarge))
+        TvButton(onClick = onRetry) {
+            Text(stringResource(R.string.action_try_again), style = MaterialTheme.typography.titleMedium)
         }
     }
 }

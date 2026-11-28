@@ -1,6 +1,5 @@
 package com.ivor.openstream.presentation.player.components
 
-import com.ivor.openstream.ui.theme.onScrim
 import androidx.compose.animation.AnimatedContent
 import com.ivor.openstream.R
 import androidx.compose.foundation.background
@@ -24,12 +23,10 @@ import androidx.compose.material.icons.filled.CastConnected
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.ClosedCaptionDisabled
-import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay10
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material3.Button
@@ -39,7 +36,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -83,10 +79,8 @@ import androidx.mediarouter.media.MediaRouteSelector
 import androidx.mediarouter.media.MediaRouter
 import coil3.compose.AsyncImage
 import com.ivor.openstream.presentation.components.ExpressiveBackButton
-import com.ivor.openstream.presentation.player.session.CastAudioOption
 import com.ivor.openstream.presentation.player.session.CastError
 import com.ivor.openstream.presentation.player.session.CastStatus
-import com.ivor.openstream.presentation.player.session.CastStreamOptions
 import com.ivor.openstream.presentation.player.session.CastSubtitleOption
 import com.ivor.openstream.presentation.player.session.CastSubtitles
 import com.ivor.openstream.ui.theme.ExpressiveShapes
@@ -107,16 +101,13 @@ fun CastPlaybackView(
     isLoading: Boolean,
     error: CastError?,
     subtitles: CastSubtitles,
-    streamOptions: CastStreamOptions,
     seekStepSeconds: Int,
     onSelectSubtitle: (CastSubtitleOption?) -> Unit,
-    onSelectQuality: (Int) -> Unit,
-    onSelectAudio: (CastAudioOption) -> Unit,
     onRetry: () -> Unit,
     onChooseSource: (() -> Unit)?,
     onNextClick: (() -> Unit)?,
     onBackClick: () -> Unit,
-    onCastClick: (() -> Unit)?,
+    onCastClick: () -> Unit,
     onPlaybackEnded: () -> Unit,
     onPlaybackReady: () -> Unit,
     modifier: Modifier = Modifier
@@ -129,7 +120,6 @@ fun CastPlaybackView(
     var scrubbing by remember { mutableStateOf(false) }
     var scrubValue by remember { mutableFloatStateOf(0f) }
     var showSubtitleMenu by remember { mutableStateOf(false) }
-    var showStreamMenu by remember { mutableStateOf(false) }
 
     val latestEnded by rememberUpdatedState(onPlaybackEnded)
     val latestReady by rememberUpdatedState(onPlaybackReady)
@@ -191,7 +181,7 @@ fun CastPlaybackView(
                 ExpressiveBackButton(
                     onClick = onBackClick,
                     containerColor = Color.Transparent,
-                    contentColor = MaterialTheme.colorScheme.onScrim
+                    contentColor = MaterialTheme.colorScheme.inverseOnSurface
                 )
                 Column(
                     modifier = Modifier
@@ -201,7 +191,7 @@ fun CastPlaybackView(
                     Text(
                         text = stringResource(R.string.player_playing_on, deviceName),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onScrim,
+                        color = MaterialTheme.colorScheme.inverseOnSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -209,31 +199,28 @@ fun CastPlaybackView(
                         text = if (subtitle.isNotBlank()) "$title · $subtitle" else title,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onScrim,
+                        color = MaterialTheme.colorScheme.inverseOnSurface,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.semantics { heading() }
                     )
                 }
                 if (subtitles.options.isNotEmpty()) {
-                    // Phone only in practice: casting on TV can't start because the
-                    // cast sheet is guarded with tvControls. Even if reached, every
-                    // DropdownMenuItem is focusable, so the remote can traverse it.
                     Box {
                         IconButton(onClick = { showSubtitleMenu = true }) {
                             Icon(
                                 if (subtitles.activeId != null) Icons.Default.ClosedCaption else Icons.Default.ClosedCaptionDisabled,
                                 contentDescription = stringResource(R.string.player_subtitles_on_tv),
-                                tint = MaterialTheme.colorScheme.onScrim
+                                tint = MaterialTheme.colorScheme.inverseOnSurface
                             )
                         }
                         DropdownMenu(expanded = showSubtitleMenu, onDismissRequest = { showSubtitleMenu = false }) {
-                            CastMenuItem(stringResource(R.string.misc_off), selected = subtitles.activeId == null) {
+                            SubtitleMenuItem(stringResource(R.string.misc_off), selected = subtitles.activeId == null) {
                                 showSubtitleMenu = false
                                 onSelectSubtitle(null)
                             }
                             subtitles.options.forEach { option ->
-                                CastMenuItem(option.label, selected = option.id == subtitles.activeId) {
+                                SubtitleMenuItem(option.label, selected = option.id == subtitles.activeId) {
                                     showSubtitleMenu = false
                                     onSelectSubtitle(option)
                                 }
@@ -241,61 +228,8 @@ fun CastPlaybackView(
                         }
                     }
                 }
-                val canPickQuality = streamOptions.qualities.size > 1
-                val canPickAudio = streamOptions.audios.size > 1
-                if (onChooseSource != null || canPickQuality || canPickAudio) {
-                    // Source, quality and audio for the TV. Every item is focusable, like the
-                    // subtitle menu, so a remote can traverse it too.
-                    Box {
-                        IconButton(onClick = { showStreamMenu = true }) {
-                            Icon(
-                                Icons.Default.Settings,
-                                contentDescription = stringResource(R.string.player_playback_settings),
-                                tint = MaterialTheme.colorScheme.onScrim
-                            )
-                        }
-                        DropdownMenu(expanded = showStreamMenu, onDismissRequest = { showStreamMenu = false }) {
-                            if (onChooseSource != null) {
-                                DropdownMenuItem(
-                                    text = { Text(stringResource(R.string.sheet_source)) },
-                                    onClick = {
-                                        showStreamMenu = false
-                                        onChooseSource()
-                                    },
-                                    leadingIcon = { Icon(Icons.Default.Dns, contentDescription = null) }
-                                )
-                            }
-                            if (canPickQuality) {
-                                if (onChooseSource != null) HorizontalDivider()
-                                CastMenuHeader(stringResource(R.string.sheet_quality))
-                                CastMenuItem(stringResource(R.string.sheet_auto), selected = streamOptions.selectedHeight == 0) {
-                                    showStreamMenu = false
-                                    if (streamOptions.selectedHeight != 0) onSelectQuality(0)
-                                }
-                                streamOptions.qualities.forEach { height ->
-                                    CastMenuItem("${height}p", selected = height == streamOptions.selectedHeight) {
-                                        showStreamMenu = false
-                                        if (height != streamOptions.selectedHeight) onSelectQuality(height)
-                                    }
-                                }
-                            }
-                            if (canPickAudio) {
-                                if (onChooseSource != null || canPickQuality) HorizontalDivider()
-                                CastMenuHeader(stringResource(R.string.sheet_audio))
-                                streamOptions.audios.forEach { option ->
-                                    CastMenuItem(option.label, selected = option.id == streamOptions.selectedAudioId) {
-                                        showStreamMenu = false
-                                        if (option.id != streamOptions.selectedAudioId) onSelectAudio(option)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if (onCastClick != null) {
-                    IconButton(onClick = onCastClick) {
-                        Icon(Icons.Default.CastConnected, contentDescription = stringResource(R.string.cd_cast_device, deviceName), tint = MaterialTheme.colorScheme.onScrim)
-                    }
+                IconButton(onClick = onCastClick) {
+                    Icon(Icons.Default.CastConnected, contentDescription = stringResource(R.string.cd_cast_device, deviceName), tint = MaterialTheme.colorScheme.inverseOnSurface)
                 }
             }
 
@@ -310,14 +244,14 @@ fun CastPlaybackView(
                         Text(
                             text = error.message,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onScrim,
+                            color = MaterialTheme.colorScheme.inverseOnSurface,
                             modifier = Modifier.padding(horizontal = 24.dp)
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
                             Button(onClick = onRetry, shape = ExpressiveShapes.medium) { Text(stringResource(R.string.action_retry)) }
                             if (onChooseSource != null && error.fromStream) {
                                 OutlinedButton(onClick = onChooseSource, shape = ExpressiveShapes.medium) {
-                                    Text(stringResource(R.string.player_other_source), color = MaterialTheme.colorScheme.onScrim)
+                                    Text(stringResource(R.string.player_other_source), color = MaterialTheme.colorScheme.inverseOnSurface)
                                 }
                             }
                         }
@@ -387,7 +321,7 @@ fun CastPlaybackView(
                 Text(
                     text = formatTime(if (scrubbing) (scrubValue * duration).toLong() else position),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onScrim
+                    color = MaterialTheme.colorScheme.inverseOnSurface
                 )
                 // Playback drives the slider except while the user is scrubbing it.
                 val castSliderState = rememberSliderState()
@@ -414,7 +348,7 @@ fun CastPlaybackView(
                     colors = SliderDefaults.colors(
                         thumbColor = MaterialTheme.colorScheme.primary,
                         activeTrackColor = MaterialTheme.colorScheme.primary,
-                        inactiveTrackColor = MaterialTheme.colorScheme.onScrim.copy(alpha = 0.3f)
+                        inactiveTrackColor = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = 0.3f)
                     ),
                     modifier = Modifier
                         .weight(1f)
@@ -423,7 +357,7 @@ fun CastPlaybackView(
                 Text(
                     text = formatTime(duration),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onScrim
+                    color = MaterialTheme.colorScheme.inverseOnSurface
                 )
             }
         }
@@ -431,19 +365,7 @@ fun CastPlaybackView(
 }
 
 @Composable
-private fun CastMenuHeader(label: String) {
-    Text(
-        text = label,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier
-            .padding(horizontal = 16.dp, vertical = 8.dp)
-            .semantics { heading() }
-    )
-}
-
-@Composable
-private fun CastMenuItem(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun SubtitleMenuItem(label: String, selected: Boolean, onClick: () -> Unit) {
     DropdownMenuItem(
         text = { Text(label) },
         onClick = onClick,
@@ -485,9 +407,6 @@ fun CastDeviceSheet(
         onDispose { router.removeCallback(callback) }
     }
 
-    // Phone only: on TV the cast sheet is never opened (its only triggers are
-    // guarded by tvControls in PlayerScreen), so this ModalBottomSheet is
-    // unreachable from TvNavigation.
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
