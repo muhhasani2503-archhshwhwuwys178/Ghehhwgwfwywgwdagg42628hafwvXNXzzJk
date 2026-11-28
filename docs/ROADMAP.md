@@ -1,6 +1,6 @@
 # Roadmap
 
-Features OpenStream is missing compared with other streaming apps, grouped by area. Each area is
+Features CloudPlay is missing compared with other streaming apps, grouped by area. Each area is
 ordered roughly by priority. Tick items off as they land; if the code already does something listed
 here, trust the code and fix this file.
 
@@ -136,6 +136,6 @@ brightness back to the system.
 - [x] Signed release APK built on GitHub Actions (`build.yml`: debug and release APKs as
       artifacts on pushes and PRs, plus `mapping.txt`). Only a push to `beta` posts the signed
       APK and its `Changelog:` bullets to Telegram; PRs post nothing. Needs the
-      `OPENSTREAM_KEYSTORE_*` / `OPENSTREAM_KEY_*` repo secrets plus `TELEGRAM_BOT_TOKEN`.
+      `CLOUDPLAY_KEYSTORE_*` / `CLOUDPLAY_KEY_*` repo secrets plus `TELEGRAM_BOT_TOKEN`.
       `main` is what releases are cut from and moves only through the `beta` -> `main` PR.
       Detail: `docs/CI.md`.

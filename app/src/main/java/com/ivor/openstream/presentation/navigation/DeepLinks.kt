@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.navigation
+package com.ivor.cloudplay.presentation.navigation
 
 import android.content.Intent
 
@@ -10,7 +10,7 @@ object DeepLinks {
 
     /**
      * A TMDB title from a link opened in the app ("https://www.themoviedb.org/tv/1399-game-of-thrones")
-     * or text shared to it (OpenStream's own share text included). Null when there's no such link.
+     * or text shared to it (CloudPlay's own share text included). Null when there's no such link.
      */
     fun from(intent: Intent?): DeepLinkRequest? {
         intent ?: return null

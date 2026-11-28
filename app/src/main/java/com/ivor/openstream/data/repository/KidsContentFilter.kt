@@ -1,7 +1,7 @@
-package com.ivor.openstream.data.repository
+package com.ivor.cloudplay.data.repository
 
-import com.ivor.openstream.data.remote.TmdbApi
-import com.ivor.openstream.data.remote.model.AnimeDto
+import com.ivor.cloudplay.data.remote.TmdbApi
+import com.ivor.cloudplay.data.remote.model.AnimeDto
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope

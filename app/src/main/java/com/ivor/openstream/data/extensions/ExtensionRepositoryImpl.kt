@@ -1,16 +1,16 @@
-package com.ivor.openstream.data.extensions
+package com.ivor.cloudplay.data.extensions
 
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import androidx.annotation.StringRes
-import com.ivor.openstream.R
-import com.ivor.openstream.domain.model.ExtensionCatalog
-import com.ivor.openstream.domain.model.ExtensionManifest
-import com.ivor.openstream.domain.model.ExtensionRepo
-import com.ivor.openstream.domain.model.ExtensionUsage
-import com.ivor.openstream.domain.model.MarketplaceExtension
-import com.ivor.openstream.domain.repository.ExtensionRepository
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.domain.model.ExtensionCatalog
+import com.ivor.cloudplay.domain.model.ExtensionManifest
+import com.ivor.cloudplay.domain.model.ExtensionRepo
+import com.ivor.cloudplay.domain.model.ExtensionUsage
+import com.ivor.cloudplay.domain.model.MarketplaceExtension
+import com.ivor.cloudplay.domain.repository.ExtensionRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -254,7 +254,7 @@ class ExtensionRepositoryImpl @Inject constructor(
             val officialId = BundledExtensionCatalog.OFFICIAL_REPO_ID
             val official = cache.read(officialId)?.let(bundled::reconcile)
                 ?: bundled.load()
-                ?: CachedRepoSnapshot(url = BundledExtensionCatalog.OFFICIAL_REPO_URL, name = "OpenStream Official")
+                ?: CachedRepoSnapshot(url = BundledExtensionCatalog.OFFICIAL_REPO_URL, name = "CloudPlay Official")
             snapshots[officialId] = official
 
             store.customRepos().forEach { record ->

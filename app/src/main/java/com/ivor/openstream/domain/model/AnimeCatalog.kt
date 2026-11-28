@@ -1,4 +1,4 @@
-package com.ivor.openstream.domain.model
+package com.ivor.cloudplay.domain.model
 
 /** The curated lists shown on Home: everything by default, with dedicated anime rows. */
 enum class AnimeCatalog {

@@ -1,6 +1,6 @@
-package com.ivor.openstream.domain.repository
+package com.ivor.cloudplay.domain.repository
 
-import com.ivor.openstream.data.local.entity.WatchLaterEntity
+import com.ivor.cloudplay.data.local.entity.WatchLaterEntity
 import kotlinx.coroutines.flow.Flow
 
 interface WatchLaterRepository {

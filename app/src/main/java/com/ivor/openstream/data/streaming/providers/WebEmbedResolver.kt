@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.streaming.providers
+package com.ivor.cloudplay.data.streaming.providers
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -12,14 +12,14 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import com.ivor.openstream.data.streaming.BROWSER_USER_AGENT
-import com.ivor.openstream.data.streaming.StreamProvider
-import com.ivor.openstream.data.streaming.VIDKING_ORIGIN
-import com.ivor.openstream.domain.model.MediaIdentity
-import com.ivor.openstream.domain.model.StreamAudio
-import com.ivor.openstream.domain.model.StreamQuality
-import com.ivor.openstream.domain.model.StreamSubtitle
-import com.ivor.openstream.domain.model.VideoServer
+import com.ivor.cloudplay.data.streaming.BROWSER_USER_AGENT
+import com.ivor.cloudplay.data.streaming.StreamProvider
+import com.ivor.cloudplay.data.streaming.VIDKING_ORIGIN
+import com.ivor.cloudplay.domain.model.MediaIdentity
+import com.ivor.cloudplay.domain.model.StreamAudio
+import com.ivor.cloudplay.domain.model.StreamQuality
+import com.ivor.cloudplay.domain.model.StreamSubtitle
+import com.ivor.cloudplay.domain.model.VideoServer
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -32,8 +32,8 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import javax.inject.Inject
 import javax.inject.Named
-import com.ivor.openstream.data.streaming.hosters.HosterExtractors
-import com.ivor.openstream.domain.model.HLS_MIME_TYPE
+import com.ivor.cloudplay.data.streaming.hosters.HosterExtractors
+import com.ivor.cloudplay.domain.model.HLS_MIME_TYPE
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -396,7 +396,7 @@ class WebEmbedResolver @Inject constructor(
 
     private companion object {
         const val TAG = "WebEmbedResolver"
-        const val BRIDGE_NAME = "OpenStreamSniffer"
+        const val BRIDGE_NAME = "CloudPlaySniffer"
         const val TIMEOUT_MS = 17_000L
         const val SETTLE_DELAY_MS = 1_500L
         const val MAX_NATIVE_CANDIDATES = 4

@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.player.components
+package com.ivor.cloudplay.presentation.player.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -63,8 +63,8 @@ import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.Icon
 import androidx.tv.material3.IconButton
 import androidx.tv.material3.IconButtonDefaults
-import com.ivor.openstream.R
-import com.ivor.openstream.presentation.components.ExpressiveMotion
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.presentation.components.ExpressiveMotion
 
 /**
  * The player chrome for a remote. Everything sits in the lower third over one scrim, the way TV

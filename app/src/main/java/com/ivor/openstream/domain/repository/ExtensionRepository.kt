@@ -1,8 +1,8 @@
-package com.ivor.openstream.domain.repository
+package com.ivor.cloudplay.domain.repository
 
-import com.ivor.openstream.domain.model.ExtensionCatalog
-import com.ivor.openstream.domain.model.ExtensionRepo
-import com.ivor.openstream.domain.model.MarketplaceExtension
+import com.ivor.cloudplay.domain.model.ExtensionCatalog
+import com.ivor.cloudplay.domain.model.ExtensionRepo
+import com.ivor.cloudplay.domain.model.MarketplaceExtension
 import kotlinx.coroutines.flow.StateFlow
 
 /**

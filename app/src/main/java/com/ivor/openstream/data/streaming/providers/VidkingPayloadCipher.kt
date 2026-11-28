@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.streaming.providers
+package com.ivor.cloudplay.data.streaming.providers
 
 import java.util.Base64
 

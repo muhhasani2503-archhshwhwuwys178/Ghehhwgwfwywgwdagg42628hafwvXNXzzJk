@@ -1,15 +1,15 @@
-package com.ivor.openstream.data.downloads
+package com.ivor.cloudplay.data.downloads
 
 import android.content.Context
 import android.net.ConnectivityManager
-import com.ivor.openstream.data.remote.model.EpisodeDto
-import com.ivor.openstream.data.settings.AppSettingsStore
-import com.ivor.openstream.domain.model.DownloadStatus
-import com.ivor.openstream.domain.model.DownloadTarget
-import com.ivor.openstream.domain.model.WatchProgress
-import com.ivor.openstream.domain.repository.AnimeRepository
-import com.ivor.openstream.domain.repository.DownloadRepository
-import com.ivor.openstream.domain.repository.WatchProgressRepository
+import com.ivor.cloudplay.data.remote.model.EpisodeDto
+import com.ivor.cloudplay.data.settings.AppSettingsStore
+import com.ivor.cloudplay.domain.model.DownloadStatus
+import com.ivor.cloudplay.domain.model.DownloadTarget
+import com.ivor.cloudplay.domain.model.WatchProgress
+import com.ivor.cloudplay.domain.repository.AnimeRepository
+import com.ivor.cloudplay.domain.repository.DownloadRepository
+import com.ivor.cloudplay.domain.repository.WatchProgressRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.time.LocalDate
 import javax.inject.Inject
@@ -44,7 +44,7 @@ class SmartDownloads @Inject constructor(
     private val mutex = Mutex()
     private var started = false
 
-    /** Starts the debounced observer; call once from [com.ivor.openstream.OpenStreamApp.onCreate]. */
+    /** Starts the debounced observer; call once from [com.ivor.cloudplay.CloudPlayApp.onCreate]. */
     fun start() {
         if (started) return
         started = true

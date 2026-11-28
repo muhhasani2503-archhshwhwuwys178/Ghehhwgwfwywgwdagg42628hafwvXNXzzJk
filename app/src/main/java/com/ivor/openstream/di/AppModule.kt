@@ -1,4 +1,4 @@
-package com.ivor.openstream.di
+package com.ivor.cloudplay.di
 
 import android.content.Context
 import android.content.SharedPreferences

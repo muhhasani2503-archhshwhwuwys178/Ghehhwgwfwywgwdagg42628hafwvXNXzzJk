@@ -1,13 +1,13 @@
-package com.ivor.openstream.presentation.search
+package com.ivor.cloudplay.presentation.search
 
-import com.ivor.openstream.ui.theme.onScrim
-import com.ivor.openstream.R
-import com.ivor.openstream.presentation.components.bottomContentPadding
-import com.ivor.openstream.presentation.components.isCompactWidth
+import com.ivor.cloudplay.ui.theme.onScrim
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.presentation.components.bottomContentPadding
+import com.ivor.cloudplay.presentation.components.isCompactWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.widthIn
-import com.ivor.openstream.presentation.components.byWidth
-import com.ivor.openstream.presentation.components.SkeletonBox
+import com.ivor.cloudplay.presentation.components.byWidth
+import com.ivor.cloudplay.presentation.components.SkeletonBox
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -110,12 +110,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
-import com.ivor.openstream.data.remote.model.AnimeDto
-import com.ivor.openstream.domain.model.BrowseGenre
-import com.ivor.openstream.presentation.components.ChoiceChips
-import com.ivor.openstream.presentation.components.ConnectedChoiceGroup
-import com.ivor.openstream.presentation.components.LibraryEmptyState
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.data.remote.model.AnimeDto
+import com.ivor.cloudplay.domain.model.BrowseGenre
+import com.ivor.cloudplay.presentation.components.ChoiceChips
+import com.ivor.cloudplay.presentation.components.ConnectedChoiceGroup
+import com.ivor.cloudplay.presentation.components.LibraryEmptyState
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 import java.util.Locale
 
 private val FullWidth: LazyGridItemSpanScope.() -> GridItemSpan = { GridItemSpan(maxLineSpan) }

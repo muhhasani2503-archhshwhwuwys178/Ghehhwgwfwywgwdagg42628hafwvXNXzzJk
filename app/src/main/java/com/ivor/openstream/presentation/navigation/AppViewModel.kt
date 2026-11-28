@@ -1,13 +1,13 @@
-package com.ivor.openstream.presentation.navigation
+package com.ivor.cloudplay.presentation.navigation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ivor.openstream.data.network.NetworkMonitor
-import com.ivor.openstream.data.settings.AppSettingsStore
-import com.ivor.openstream.data.settings.NavBarStyle
-import com.ivor.openstream.data.settings.StartScreen
-import com.ivor.openstream.domain.model.WatchProgress
-import com.ivor.openstream.domain.repository.WatchProgressRepository
+import com.ivor.cloudplay.data.network.NetworkMonitor
+import com.ivor.cloudplay.data.settings.AppSettingsStore
+import com.ivor.cloudplay.data.settings.NavBarStyle
+import com.ivor.cloudplay.data.settings.StartScreen
+import com.ivor.cloudplay.domain.model.WatchProgress
+import com.ivor.cloudplay.domain.repository.WatchProgressRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.navigation
+package com.ivor.cloudplay.presentation.navigation
 
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.EnterTransition

@@ -1,11 +1,11 @@
-package com.ivor.openstream.data.subtitles
+package com.ivor.cloudplay.data.subtitles
 
 import android.util.Log
-import com.ivor.openstream.data.local.dao.DownloadDao
-import com.ivor.openstream.data.remote.model.SubtitleDto
-import com.ivor.openstream.data.settings.AppSettingsStore
-import com.ivor.openstream.domain.model.DownloadTarget
-import com.ivor.openstream.domain.repository.SubtitleRepository
+import com.ivor.cloudplay.data.local.dao.DownloadDao
+import com.ivor.cloudplay.data.remote.model.SubtitleDto
+import com.ivor.cloudplay.data.settings.AppSettingsStore
+import com.ivor.cloudplay.domain.model.DownloadTarget
+import com.ivor.cloudplay.domain.repository.SubtitleRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

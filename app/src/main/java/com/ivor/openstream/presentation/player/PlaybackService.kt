@@ -1,9 +1,9 @@
-package com.ivor.openstream.presentation.player
+package com.ivor.cloudplay.presentation.player
 
 import android.content.Intent
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
-import com.ivor.openstream.presentation.player.session.PlaybackSession
+import com.ivor.cloudplay.presentation.player.session.PlaybackSession
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 

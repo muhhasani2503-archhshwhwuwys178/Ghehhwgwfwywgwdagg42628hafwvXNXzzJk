@@ -37,7 +37,7 @@ Android TV’s home screen architecture transitioned in Android 8.0 (API 26) fro
                          TvContractCompat ContentProvider
                                       |
                       +-------------------------------+
-                      | OpenStream TvSyncManager /     |
+                      | CloudPlay TvSyncManager /     |
                       | WorkManager Periodic Sync     |
                       +-------------------------------+
 ```
@@ -51,7 +51,7 @@ Android TV’s home screen architecture transitioned in Android 8.0 (API 26) fro
   * On **Google TV**, custom app channels are relegated to the bottom of the "Apps" tab or aggregated into Google TV's algorithmic recommendation tabs.
 * **Google TV Media Actions Cloud Ingest vs Local TvContractCompat**:
   * Commercial partner apps (Netflix, Disney+, Prime Video) integrate via Google's cloud-side Media Actions catalog feed.
-  * Standalone/open-source apps (Jellyfin, SmartTube, Stremio, OpenStream) rely on **local `TvContractCompat`**, which remains fully functional on Android TV and feeds the system-level "Continue Watching / Play Next" row across modern Google TV builds.
+  * Standalone/open-source apps (Jellyfin, SmartTube, Stremio, CloudPlay) rely on **local `TvContractCompat`**, which remains fully functional on Android TV and feeds the system-level "Continue Watching / Play Next" row across modern Google TV builds.
 * **Amazon Fire TV (Fire OS)**:
   * Fire OS (Fire OS 6/7/8 based on Android 7/9/11) suppresses `TvContractCompat` channels. Instead, Amazon utilizes the proprietary Amazon Recommendations API / Catalog Ingest. For multi-platform streaming apps, `TvContractCompat` calls must be wrapped in `try/catch` or runtime checks to prevent `SecurityException` / `ClassNotFoundException` on Fire OS devices.
 
@@ -75,7 +75,7 @@ val builder = WatchNextProgram.Builder()
     .setDescription(media.overview)
     .setPosterArtUri(Uri.parse(media.backdropOrPosterUrl))
     .setPosterArtAspectRatio(TvContractCompat.PreviewProgramColumns.ASPECT_RATIO_16_9) // 16:9 for Continue Watching
-    .setInternalProviderId("openstream_${media.type}_${media.id}") // UNIQUE DEDUPLICATION KEY
+    .setInternalProviderId("cloudplay_${media.type}_${media.id}") // UNIQUE DEDUPLICATION KEY
     .setContentId(media.id.toString())
     .setIntentUri(deepLinkUri)
     .setLastPlaybackPositionMillis(currentPositionMs.toInt())
@@ -108,7 +108,7 @@ class TvPlayNextManager(private val context: Context) {
         seasonNumber: Int? = null,
         episodeNumber: Int? = null
     ) {
-        val internalId = "openstream_${mediaType}_$mediaId"
+        val internalId = "cloudplay_${mediaType}_$mediaId"
         val progressRatio = if (durationMs > 0) positionMs.toFloat() / durationMs.toFloat() else 0f
 
         // Remove if completed (> 95%) or barely started (< 2%)
@@ -118,7 +118,7 @@ class TvPlayNextManager(private val context: Context) {
         }
 
         val existingProgramId = findExistingProgramId(internalId)
-        val deepLinkUri = Uri.parse("openstream://play/$mediaType/$mediaId?resumeMs=$positionMs")
+        val deepLinkUri = Uri.parse("cloudplay://play/$mediaType/$mediaId?resumeMs=$positionMs")
 
         val builder = WatchNextProgram.Builder()
             .setWatchNextType(TvContractCompat.WatchNextPrograms.WATCH_NEXT_TYPE_CONTINUE)
@@ -239,7 +239,7 @@ class TvChannelManager(private val context: Context) {
                 .setPosterArtUri(Uri.parse(media.posterUrl))
                 .setPosterArtAspectRatio(TvContractCompat.PreviewProgramColumns.ASPECT_RATIO_2_3)
                 .setWeight(items.size - index) // Controls ordering on row
-                .setIntentUri(Uri.parse("openstream://details/${media.type}/${media.id}"))
+                .setIntentUri(Uri.parse("cloudplay://details/${media.type}/${media.id}"))
                 .setInternalProviderId("channel_${channelId}_${media.id}")
                 .build()
 
@@ -260,19 +260,19 @@ Android TV and Google TV feature a unified search interface driven by Google Ass
                     | Google Assistant / Voice Input |
                     +--------------------------------+
                                    |
-                     "Search Dune on OpenStream"
+                     "Search Dune on CloudPlay"
                                    |
                                    v
                     +--------------------------------+
                     | Android TV Global SearchEngine |
                     +--------------------------------+
                                    |
-                   content://com.ivor.openstream.search/
+                   content://com.ivor.cloudplay.search/
                    search_suggest_query/Dune?limit=50
                                    |
                                    v
              +----------------------------------------------+
-             | OpenStreamSearchContentProvider              |
+             | CloudPlaySearchContentProvider              |
              | -> Queries Room Database / In-Memory Index   |
              +----------------------------------------------+
                                    |
@@ -282,7 +282,7 @@ Android TV and Google TV feature a unified search interface driven by Google Ass
                                    v
                     +--------------------------------+
                     | Android TV Global Search UI    |
-                    | Card with OpenStream Icon      |
+                    | Card with CloudPlay Icon      |
                     +--------------------------------+
 ```
 
@@ -293,9 +293,9 @@ Android TV and Google TV feature a unified search interface driven by Google Ass
 <searchable xmlns:android="http://schemas.android.com/apk/res/android"
     android:label="@string/app_name"
     android:hint="@string/search_hint"
-    android:searchSuggestAuthority="com.ivor.openstream.search"
+    android:searchSuggestAuthority="com.ivor.cloudplay.search"
     android:searchSuggestIntentAction="android.intent.action.VIEW"
-    android:searchSuggestIntentData="content://com.ivor.openstream.search/item"
+    android:searchSuggestIntentData="content://com.ivor.cloudplay.search/item"
     android:searchSuggestSelection=" ?"
     android:searchSuggestThreshold="1"
     android:includeInGlobalSearch="true"
@@ -324,7 +324,7 @@ Android TV and Google TV feature a unified search interface driven by Google Ass
 <!-- Suggestion Content Provider -->
 <provider
     android:name=".data.search.TvSearchContentProvider"
-    android:authorities="com.ivor.openstream.search"
+    android:authorities="com.ivor.cloudplay.search"
     android:exported="true"
     android:readPermission="android.permission.GLOBAL_SEARCH"
     tools:ignore="ExportedContentProvider" />
@@ -338,8 +338,8 @@ The global search framework expects suggestions to conform to specific column pr
 class TvSearchContentProvider : ContentProvider() {
 
     private val uriMatcher = UriMatcher(UriMatcher.NO_MATCH).apply {
-        addURI("com.ivor.openstream.search", "search_suggest_query/*", SEARCH_SUGGEST)
-        addURI("com.ivor.openstream.search", "search_suggest_query", SEARCH_SUGGEST)
+        addURI("com.ivor.cloudplay.search", "search_suggest_query/*", SEARCH_SUGGEST)
+        addURI("com.ivor.cloudplay.search", "search_suggest_query", SEARCH_SUGGEST)
     }
 
     override fun onCreate(): Boolean = true
@@ -386,7 +386,7 @@ class TvSearchContentProvider : ContentProvider() {
                 item.title,
                 "${item.releaseYear} • ${item.genreSummary}",
                 item.posterUrl,
-                "openstream://details/${item.type}/${item.id}",
+                "cloudplay://details/${item.type}/${item.id}",
                 Intent.ACTION_VIEW,
                 item.durationMs,
                 item.releaseYear,
@@ -730,13 +730,13 @@ class MainActivity : ComponentActivity() {
 
 ---
 
-## 5. Architectural Implementation Roadmap for OpenStream
+## 5. Architectural Implementation Roadmap for CloudPlay
 
-To integrate these TV capabilities into OpenStream while maintaining full smartphone compatibility:
+To integrate these TV capabilities into CloudPlay while maintaining full smartphone compatibility:
 
 ```
 +-------------------------------------------------------------------------------+
-| OpenStream Architecture                                                       |
+| CloudPlay Architecture                                                       |
 +-------------------------------------------------------------------------------+
   |
   +---> app/src/main/

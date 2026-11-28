@@ -1,8 +1,8 @@
-package com.ivor.openstream.data.streaming
+package com.ivor.cloudplay.data.streaming
 
-import com.ivor.openstream.domain.model.StreamAudio
-import com.ivor.openstream.domain.model.StreamQuality
-import com.ivor.openstream.domain.model.VideoServer
+import com.ivor.cloudplay.domain.model.StreamAudio
+import com.ivor.cloudplay.domain.model.StreamQuality
+import com.ivor.cloudplay.domain.model.VideoServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

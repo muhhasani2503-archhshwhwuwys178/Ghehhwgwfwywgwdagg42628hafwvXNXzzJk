@@ -1,4 +1,4 @@
-package com.ivor.openstream.di
+package com.ivor.cloudplay.di
 
 import android.content.Context
 import androidx.media3.database.DatabaseProvider
@@ -13,11 +13,11 @@ import androidx.media3.datasource.cache.LeastRecentlyUsedCacheEvictor
 import androidx.media3.datasource.cache.SimpleCache
 import androidx.media3.exoplayer.offline.DownloadManager
 import androidx.media3.exoplayer.scheduler.Requirements
-import com.ivor.openstream.data.downloads.DownloadStorage
-import com.ivor.openstream.data.settings.AppSettings
-import com.ivor.openstream.data.settings.AppSettingsStore
-import com.ivor.openstream.data.streaming.BROWSER_USER_AGENT
-import com.ivor.openstream.data.streaming.DownloadRequestHeaderStore
+import com.ivor.cloudplay.data.downloads.DownloadStorage
+import com.ivor.cloudplay.data.settings.AppSettings
+import com.ivor.cloudplay.data.settings.AppSettingsStore
+import com.ivor.cloudplay.data.streaming.BROWSER_USER_AGENT
+import com.ivor.cloudplay.data.streaming.DownloadRequestHeaderStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

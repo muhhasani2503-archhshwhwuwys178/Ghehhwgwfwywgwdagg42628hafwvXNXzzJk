@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.service
+package com.ivor.cloudplay.data.service
 
 import androidx.annotation.OptIn
 import androidx.lifecycle.DefaultLifecycleObserver

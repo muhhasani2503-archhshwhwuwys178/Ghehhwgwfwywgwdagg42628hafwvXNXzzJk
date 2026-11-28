@@ -1,14 +1,14 @@
-package com.ivor.openstream.data.streaming
+package com.ivor.cloudplay.data.streaming
 
 import android.content.SharedPreferences
-import com.ivor.openstream.domain.model.MediaIdentity
-import com.ivor.openstream.domain.model.ServerResolution
-import com.ivor.openstream.domain.model.VideoServer
-import com.ivor.openstream.domain.repository.StreamingRepository
+import com.ivor.cloudplay.domain.model.MediaIdentity
+import com.ivor.cloudplay.domain.model.ServerResolution
+import com.ivor.cloudplay.domain.model.VideoServer
+import com.ivor.cloudplay.domain.repository.StreamingRepository
 import android.util.Log
-import com.ivor.openstream.data.playback.StreamDataGuard
-import com.ivor.openstream.data.settings.AppSettingsStore
-import com.ivor.openstream.data.settings.SourceSearchMode
+import com.ivor.cloudplay.data.playback.StreamDataGuard
+import com.ivor.cloudplay.data.settings.AppSettingsStore
+import com.ivor.cloudplay.data.settings.SourceSearchMode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

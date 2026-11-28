@@ -1,6 +1,6 @@
-package com.ivor.openstream.data.repository
+package com.ivor.cloudplay.data.repository
 
-import com.ivor.openstream.data.remote.model.AnimeDto
+import com.ivor.cloudplay.data.remote.model.AnimeDto
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

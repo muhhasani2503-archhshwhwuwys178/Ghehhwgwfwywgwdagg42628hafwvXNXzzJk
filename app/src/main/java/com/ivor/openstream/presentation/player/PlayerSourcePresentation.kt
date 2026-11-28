@@ -1,9 +1,9 @@
-package com.ivor.openstream.presentation.player
+package com.ivor.cloudplay.presentation.player
 
 import android.content.Context
-import com.ivor.openstream.R
-import com.ivor.openstream.domain.model.StreamQuality
-import com.ivor.openstream.domain.model.VideoServer
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.domain.model.StreamQuality
+import com.ivor.cloudplay.domain.model.VideoServer
 
 fun VideoServer.sourceQualityLabel(): String {
     val adaptive = streamType == "HLS" || streamType == "DASH"

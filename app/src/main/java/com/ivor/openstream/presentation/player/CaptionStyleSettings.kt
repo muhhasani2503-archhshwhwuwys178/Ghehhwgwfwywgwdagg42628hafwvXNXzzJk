@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.player
+package com.ivor.cloudplay.presentation.player
 
 import kotlinx.serialization.Serializable
 

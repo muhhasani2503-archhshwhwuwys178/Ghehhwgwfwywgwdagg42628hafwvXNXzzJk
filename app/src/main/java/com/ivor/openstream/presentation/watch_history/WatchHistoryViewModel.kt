@@ -1,12 +1,12 @@
-package com.ivor.openstream.presentation.watch_history
+package com.ivor.cloudplay.presentation.watch_history
 
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ivor.openstream.R
-import com.ivor.openstream.domain.model.WatchProgress
-import com.ivor.openstream.domain.repository.WatchProgressRepository
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.domain.model.WatchProgress
+import com.ivor.cloudplay.domain.repository.WatchProgressRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow

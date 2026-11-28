@@ -1,8 +1,8 @@
-package com.ivor.openstream.presentation.downloads
+package com.ivor.cloudplay.presentation.downloads
 
 import androidx.annotation.StringRes
-import com.ivor.openstream.R
-import com.ivor.openstream.data.local.entity.LocalMediaEntity
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.local.entity.LocalMediaEntity
 
 enum class LocalMediaSortOrder(@StringRes val labelRes: Int) {
     NAME_ASC(R.string.sort_name_asc),

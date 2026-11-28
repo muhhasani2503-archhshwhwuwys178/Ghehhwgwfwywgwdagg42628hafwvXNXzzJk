@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.player.components
+package com.ivor.cloudplay.presentation.player.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -23,12 +23,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import kotlin.math.roundToInt
-import com.ivor.openstream.data.settings.CaptionEdge
-import com.ivor.openstream.data.settings.CaptionFont
-import com.ivor.openstream.data.settings.CaptionPlacement
-import com.ivor.openstream.data.settings.CaptionStyleSettings
+import com.ivor.cloudplay.data.settings.CaptionEdge
+import com.ivor.cloudplay.data.settings.CaptionFont
+import com.ivor.cloudplay.data.settings.CaptionPlacement
+import com.ivor.cloudplay.data.settings.CaptionStyleSettings
 
 /**
  * One caption drawn in the user's style: colour, font, weight and edge, on a black plate at the

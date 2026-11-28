@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.cast
+package com.ivor.cloudplay.data.cast
 
 import java.net.URLDecoder
 import java.net.URLEncoder

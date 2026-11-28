@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.service
+package com.ivor.cloudplay.data.service
 
 import android.app.Notification
 import androidx.annotation.OptIn
@@ -15,7 +15,7 @@ class HlsDownloadService : DownloadService(
     1, // NOTIFICATION_ID
     DEFAULT_FOREGROUND_NOTIFICATION_UPDATE_INTERVAL,
     "download_channel",
-    com.ivor.openstream.R.string.download_channel_name,
+    com.ivor.cloudplay.R.string.download_channel_name,
     0
 ) {
 
@@ -45,7 +45,7 @@ class HlsDownloadService : DownloadService(
     ): Notification {
         return notificationHelper.buildProgressNotification(
             this,
-            com.ivor.openstream.R.drawable.ic_stat_openstream,
+            com.ivor.cloudplay.R.drawable.ic_stat_cloudplay,
             null,
             null,
             downloads,

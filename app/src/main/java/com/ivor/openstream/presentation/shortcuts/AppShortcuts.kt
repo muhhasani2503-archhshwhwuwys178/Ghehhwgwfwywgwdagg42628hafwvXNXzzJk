@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.shortcuts
+package com.ivor.cloudplay.presentation.shortcuts
 
 import android.content.Context
 import android.content.Intent
@@ -6,8 +6,8 @@ import androidx.annotation.StringRes
 import androidx.core.content.pm.ShortcutInfoCompat
 import androidx.core.content.pm.ShortcutManagerCompat
 import androidx.core.graphics.drawable.IconCompat
-import com.ivor.openstream.MainActivity
-import com.ivor.openstream.R
+import com.ivor.cloudplay.MainActivity
+import com.ivor.cloudplay.R
 
 /** Launcher long-press targets. Published at runtime so they work for every applicationId. */
 enum class AppShortcut(val id: String, @StringRes val labelRes: Int, val icon: Int) {
@@ -16,7 +16,7 @@ enum class AppShortcut(val id: String, @StringRes val labelRes: Int, val icon: I
     DOWNLOADS("downloads", R.string.sc_downloads, R.drawable.ic_shortcut_downloads);
 
     companion object {
-        const val EXTRA = "com.ivor.openstream.SHORTCUT"
+        const val EXTRA = "com.ivor.cloudplay.SHORTCUT"
 
         fun from(intent: Intent?): AppShortcut? =
             intent?.getStringExtra(EXTRA)?.let { id -> entries.firstOrNull { it.id == id } }

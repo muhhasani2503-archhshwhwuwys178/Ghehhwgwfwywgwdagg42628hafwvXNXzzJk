@@ -1,13 +1,13 @@
-package com.ivor.openstream.data.streaming.providers
+package com.ivor.cloudplay.data.streaming.providers
 
 import android.util.Log
-import com.ivor.openstream.BuildConfig
-import com.ivor.openstream.data.streaming.vidkingRequestHeaders
-import com.ivor.openstream.domain.model.MediaIdentity
-import com.ivor.openstream.domain.model.StreamAudio
-import com.ivor.openstream.domain.model.StreamQuality
-import com.ivor.openstream.domain.model.StreamSubtitle
-import com.ivor.openstream.domain.model.VideoServer
+import com.ivor.cloudplay.BuildConfig
+import com.ivor.cloudplay.data.streaming.vidkingRequestHeaders
+import com.ivor.cloudplay.domain.model.MediaIdentity
+import com.ivor.cloudplay.domain.model.StreamAudio
+import com.ivor.cloudplay.domain.model.StreamQuality
+import com.ivor.cloudplay.domain.model.StreamSubtitle
+import com.ivor.cloudplay.domain.model.VideoServer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

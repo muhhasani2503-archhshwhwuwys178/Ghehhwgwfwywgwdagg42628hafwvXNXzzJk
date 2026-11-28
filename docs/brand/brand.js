@@ -1,4 +1,4 @@
-// Shared drawing helpers for OpenStream release art. Every page renders at its exact output size;
+// Shared drawing helpers for CloudPlay release art. Every page renders at its exact output size;
 // render.py screenshots them with headless Edge.
 
 const NS = "http://www.w3.org/2000/svg";

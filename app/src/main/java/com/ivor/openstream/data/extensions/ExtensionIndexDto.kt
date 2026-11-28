@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.extensions
+package com.ivor.cloudplay.data.extensions
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -6,7 +6,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
 
 /**
- * Wire format for an OpenStream extension repository.
+ * Wire format for an CloudPlay extension repository.
  *
  * The shape is deliberately close to formats users already know:
  *  - CloudStream `repo.json`: `name` / `description` / `manifestVersion` / list-of-lists indirection.

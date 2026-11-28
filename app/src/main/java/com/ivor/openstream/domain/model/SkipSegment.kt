@@ -1,7 +1,7 @@
-package com.ivor.openstream.domain.model
+package com.ivor.cloudplay.domain.model
 
 import androidx.annotation.StringRes
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 
 enum class SkipType(val label: String, @StringRes val labelRes: Int) {
     INTRO("Skip intro", R.string.player_skip_intro),

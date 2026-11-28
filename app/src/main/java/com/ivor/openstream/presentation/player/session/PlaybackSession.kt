@@ -1,9 +1,9 @@
-package com.ivor.openstream.presentation.player.session
+package com.ivor.cloudplay.presentation.player.session
 
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
@@ -33,10 +33,10 @@ import androidx.media3.exoplayer.DecoderReuseEvaluation
 import androidx.media3.exoplayer.SeekParameters
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import com.ivor.openstream.data.streaming.RewindDataSource
-import com.ivor.openstream.data.playback.requiresHdrOutput
-import com.ivor.openstream.data.playback.selectedVideoRanges
-import com.ivor.openstream.di.PlaybackBuffer
+import com.ivor.cloudplay.data.streaming.RewindDataSource
+import com.ivor.cloudplay.data.playback.requiresHdrOutput
+import com.ivor.cloudplay.data.playback.selectedVideoRanges
+import com.ivor.cloudplay.di.PlaybackBuffer
 import java.util.UUID
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.exoplayer.util.EventLogger
@@ -46,33 +46,33 @@ import com.google.android.gms.cast.TextTrackStyle
 import com.google.android.gms.cast.framework.CastContext
 import com.google.android.gms.cast.framework.CastSession
 import com.google.android.gms.cast.framework.CastState
-import com.ivor.openstream.BuildConfig
-import com.ivor.openstream.MainActivity
-import com.ivor.openstream.data.cast.CastMediaItemConverter
-import com.ivor.openstream.data.cast.CastMediaProxy
-import com.ivor.openstream.data.cast.HlsAudioRendition
-import com.ivor.openstream.data.cast.HlsRenditionSelector
-import com.ivor.openstream.data.cast.HlsSelection
-import com.ivor.openstream.data.playback.DeviceDecoders
-import com.ivor.openstream.data.playback.StreamDataGuard
-import com.ivor.openstream.data.playback.VideoShaderControl
-import com.ivor.openstream.data.playback.VideoShaderEffect
-import com.ivor.openstream.data.settings.VideoShaderCustomization
-import com.ivor.openstream.data.local.entity.LOCAL_MEDIA_TYPE
-import com.ivor.openstream.data.playback.VolumeBooster
-import com.ivor.openstream.data.remote.model.SubtitleDto
-import com.ivor.openstream.data.settings.AppSettingsStore
-import com.ivor.openstream.data.streaming.DownloadRequestHeaderStore
-import com.ivor.openstream.data.streaming.BROWSER_USER_AGENT
-import com.ivor.openstream.data.streaming.ImagePrefixStrippingDataSource
-import com.ivor.openstream.domain.model.VideoServer
-import com.ivor.openstream.domain.model.StreamQuality
-import com.ivor.openstream.domain.model.WatchProgress
-import com.ivor.openstream.domain.repository.WatchProgressRepository
-import com.ivor.openstream.presentation.player.NextEpisodeTarget
-import com.ivor.openstream.presentation.player.components.SUBTITLES_OFF
-import com.ivor.openstream.presentation.player.components.sameLanguage
-import com.ivor.openstream.presentation.player.PlaybackService
+import com.ivor.cloudplay.BuildConfig
+import com.ivor.cloudplay.MainActivity
+import com.ivor.cloudplay.data.cast.CastMediaItemConverter
+import com.ivor.cloudplay.data.cast.CastMediaProxy
+import com.ivor.cloudplay.data.cast.HlsAudioRendition
+import com.ivor.cloudplay.data.cast.HlsRenditionSelector
+import com.ivor.cloudplay.data.cast.HlsSelection
+import com.ivor.cloudplay.data.playback.DeviceDecoders
+import com.ivor.cloudplay.data.playback.StreamDataGuard
+import com.ivor.cloudplay.data.playback.VideoShaderControl
+import com.ivor.cloudplay.data.playback.VideoShaderEffect
+import com.ivor.cloudplay.data.settings.VideoShaderCustomization
+import com.ivor.cloudplay.data.local.entity.LOCAL_MEDIA_TYPE
+import com.ivor.cloudplay.data.playback.VolumeBooster
+import com.ivor.cloudplay.data.remote.model.SubtitleDto
+import com.ivor.cloudplay.data.settings.AppSettingsStore
+import com.ivor.cloudplay.data.streaming.DownloadRequestHeaderStore
+import com.ivor.cloudplay.data.streaming.BROWSER_USER_AGENT
+import com.ivor.cloudplay.data.streaming.ImagePrefixStrippingDataSource
+import com.ivor.cloudplay.domain.model.VideoServer
+import com.ivor.cloudplay.domain.model.StreamQuality
+import com.ivor.cloudplay.domain.model.WatchProgress
+import com.ivor.cloudplay.domain.repository.WatchProgressRepository
+import com.ivor.cloudplay.presentation.player.NextEpisodeTarget
+import com.ivor.cloudplay.presentation.player.components.SUBTITLES_OFF
+import com.ivor.cloudplay.presentation.player.components.sameLanguage
+import com.ivor.cloudplay.presentation.player.PlaybackService
 import io.github.ivorisnoob.smoothmotion.media3.SmoothMotion
 import io.github.ivorisnoob.smoothmotion.media3.SmoothMotionConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -1495,24 +1495,24 @@ class PlaybackSession @Inject constructor(
         const val MAX_CAST_SUBTITLES = 12
 
         /** MediaSession id: stable, so the system and Android Auto remember the session. */
-        const val SESSION_ID = "OpenStream"
+        const val SESSION_ID = "CloudPlay"
         const val SESSION_REQUEST_CODE = 41
 
-        const val EXTRA_MEDIA_TYPE = "openstream.media_type"
-        const val EXTRA_TMDB_ID = "openstream.tmdb_id"
-        const val EXTRA_SEASON = "openstream.season"
-        const val EXTRA_EPISODE = "openstream.episode"
-        const val EXTRA_SOURCE_URI = "openstream.source_uri"
-        const val EXTRA_DOWNLOAD_ID = "openstream.download_id"
-        const val EXTRA_TITLE = "openstream.title"
-        const val EXTRA_EPISODE_TITLE = "openstream.episode_title"
-        const val EXTRA_POSTER = "openstream.poster"
-        const val EXTRA_BACKDROP = "openstream.backdrop"
-        const val EXTRA_STILL = "openstream.still"
-        const val EXTRA_SERVER_ID = "openstream.server_id"
-        const val EXTRA_PROVIDER_ID = "openstream.provider_id"
-        const val EXTRA_PROVIDER_NAME = "openstream.provider_name"
-        const val EXTRA_SERVER_NAME = "openstream.server_name"
-        const val EXTRA_SERVER_QUALITY = "openstream.server_quality"
+        const val EXTRA_MEDIA_TYPE = "cloudplay.media_type"
+        const val EXTRA_TMDB_ID = "cloudplay.tmdb_id"
+        const val EXTRA_SEASON = "cloudplay.season"
+        const val EXTRA_EPISODE = "cloudplay.episode"
+        const val EXTRA_SOURCE_URI = "cloudplay.source_uri"
+        const val EXTRA_DOWNLOAD_ID = "cloudplay.download_id"
+        const val EXTRA_TITLE = "cloudplay.title"
+        const val EXTRA_EPISODE_TITLE = "cloudplay.episode_title"
+        const val EXTRA_POSTER = "cloudplay.poster"
+        const val EXTRA_BACKDROP = "cloudplay.backdrop"
+        const val EXTRA_STILL = "cloudplay.still"
+        const val EXTRA_SERVER_ID = "cloudplay.server_id"
+        const val EXTRA_PROVIDER_ID = "cloudplay.provider_id"
+        const val EXTRA_PROVIDER_NAME = "cloudplay.provider_name"
+        const val EXTRA_SERVER_NAME = "cloudplay.server_name"
+        const val EXTRA_SERVER_QUALITY = "cloudplay.server_quality"
     }
 }

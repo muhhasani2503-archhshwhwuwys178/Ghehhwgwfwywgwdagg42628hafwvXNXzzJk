@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.extensions
+package com.ivor.cloudplay.data.extensions
 
 /**
  * A repository problem whose message is already localized and fit to show as is. Anything else a

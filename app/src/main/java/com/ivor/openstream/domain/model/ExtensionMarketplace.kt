@@ -1,7 +1,7 @@
-package com.ivor.openstream.domain.model
+package com.ivor.cloudplay.domain.model
 
 import androidx.annotation.StringRes
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 
 /**
  * Version of the extension manifest contract this build understands. Extensions declaring a

@@ -1,41 +1,41 @@
-package com.ivor.openstream.presentation.settings
+package com.ivor.cloudplay.presentation.settings
 
 import io.github.ivorisnoob.smoothmotion.media3.SmoothMotion
 import android.content.Context
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.offline.DownloadManager
-import com.ivor.openstream.data.backup.BackupFormatException
-import com.ivor.openstream.data.backup.LibraryBackup
-import com.ivor.openstream.data.cache.AppCaches
-import com.ivor.openstream.data.downloads.SmartDownloads
-import com.ivor.openstream.data.playback.StreamDataGuard
-import com.ivor.openstream.data.notifications.EpisodeAlarm
-import com.ivor.openstream.data.diagnostics.Diagnostics
-import com.ivor.openstream.data.repository.HiddenTitlesRepository
-import com.ivor.openstream.data.downloads.DownloadStorage
-import com.ivor.openstream.data.settings.AppSettings
-import com.ivor.openstream.data.settings.AutoDeleteWatched
-import com.ivor.openstream.data.settings.CaptionStyleSettings
-import com.ivor.openstream.data.settings.HomeRows
-import com.ivor.openstream.data.settings.PlayerPreferences
-import com.ivor.openstream.data.settings.SourceSearchMode
-import com.ivor.openstream.data.settings.StartScreen
-import com.ivor.openstream.data.settings.AppSettingsStore
-import com.ivor.openstream.data.settings.CacheSize
-import com.ivor.openstream.data.settings.DnsProvider
-import com.ivor.openstream.data.settings.NavBarStyle
-import com.ivor.openstream.data.settings.PipAction
-import com.ivor.openstream.data.settings.ThemeMode
-import com.ivor.openstream.data.settings.VideoGestureCustomization
-import com.ivor.openstream.data.settings.VideoShaderCustomization
-import com.ivor.openstream.di.downloadRequirements
-import com.ivor.openstream.domain.repository.ExtensionRepository
-import com.ivor.openstream.domain.repository.WatchProgressRepository
+import com.ivor.cloudplay.data.backup.BackupFormatException
+import com.ivor.cloudplay.data.backup.LibraryBackup
+import com.ivor.cloudplay.data.cache.AppCaches
+import com.ivor.cloudplay.data.downloads.SmartDownloads
+import com.ivor.cloudplay.data.playback.StreamDataGuard
+import com.ivor.cloudplay.data.notifications.EpisodeAlarm
+import com.ivor.cloudplay.data.diagnostics.Diagnostics
+import com.ivor.cloudplay.data.repository.HiddenTitlesRepository
+import com.ivor.cloudplay.data.downloads.DownloadStorage
+import com.ivor.cloudplay.data.settings.AppSettings
+import com.ivor.cloudplay.data.settings.AutoDeleteWatched
+import com.ivor.cloudplay.data.settings.CaptionStyleSettings
+import com.ivor.cloudplay.data.settings.HomeRows
+import com.ivor.cloudplay.data.settings.PlayerPreferences
+import com.ivor.cloudplay.data.settings.SourceSearchMode
+import com.ivor.cloudplay.data.settings.StartScreen
+import com.ivor.cloudplay.data.settings.AppSettingsStore
+import com.ivor.cloudplay.data.settings.CacheSize
+import com.ivor.cloudplay.data.settings.DnsProvider
+import com.ivor.cloudplay.data.settings.NavBarStyle
+import com.ivor.cloudplay.data.settings.PipAction
+import com.ivor.cloudplay.data.settings.ThemeMode
+import com.ivor.cloudplay.data.settings.VideoGestureCustomization
+import com.ivor.cloudplay.data.settings.VideoShaderCustomization
+import com.ivor.cloudplay.di.downloadRequirements
+import com.ivor.cloudplay.domain.repository.ExtensionRepository
+import com.ivor.cloudplay.domain.repository.WatchProgressRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
@@ -68,7 +68,7 @@ class SettingsViewModel @Inject constructor(
     private val extensionRepository: ExtensionRepository,
     private val appSettingsStore: AppSettingsStore,
     private val downloadManager: DownloadManager,
-    private val playbackSession: com.ivor.openstream.presentation.player.session.PlaybackSession,
+    private val playbackSession: com.ivor.cloudplay.presentation.player.session.PlaybackSession,
     private val watchProgressRepository: WatchProgressRepository,
     private val hiddenTitlesRepository: HiddenTitlesRepository,
     private val libraryBackup: LibraryBackup,

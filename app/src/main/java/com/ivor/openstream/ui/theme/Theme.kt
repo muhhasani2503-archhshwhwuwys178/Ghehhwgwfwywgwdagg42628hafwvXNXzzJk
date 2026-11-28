@@ -1,4 +1,4 @@
-package com.ivor.openstream.ui.theme
+package com.ivor.cloudplay.ui.theme
 
 import android.app.Activity
 import android.os.Build
@@ -21,7 +21,7 @@ import androidx.core.view.WindowCompat
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun OpenStreamTheme(
+fun CloudPlayTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = true,
     /** True-black surfaces; dark themes only. */

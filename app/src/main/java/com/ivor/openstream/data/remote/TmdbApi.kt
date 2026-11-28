@@ -1,14 +1,14 @@
-package com.ivor.openstream.data.remote
+package com.ivor.cloudplay.data.remote
 
-import com.ivor.openstream.data.remote.model.AnimeDetailsDto
-import com.ivor.openstream.data.remote.model.AnimeDto
-import com.ivor.openstream.data.remote.model.SeasonDetailsDto
-import com.ivor.openstream.data.remote.model.TmdbResponse
-import com.ivor.openstream.data.remote.model.KeywordDto
-import com.ivor.openstream.data.remote.model.ExternalIdsDto
-import com.ivor.openstream.data.remote.model.PersonDto
-import com.ivor.openstream.data.remote.model.ContentRatingsDto
-import com.ivor.openstream.data.remote.model.ReleaseDatesDto
+import com.ivor.cloudplay.data.remote.model.AnimeDetailsDto
+import com.ivor.cloudplay.data.remote.model.AnimeDto
+import com.ivor.cloudplay.data.remote.model.SeasonDetailsDto
+import com.ivor.cloudplay.data.remote.model.TmdbResponse
+import com.ivor.cloudplay.data.remote.model.KeywordDto
+import com.ivor.cloudplay.data.remote.model.ExternalIdsDto
+import com.ivor.cloudplay.data.remote.model.PersonDto
+import com.ivor.cloudplay.data.remote.model.ContentRatingsDto
+import com.ivor.cloudplay.data.remote.model.ReleaseDatesDto
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query

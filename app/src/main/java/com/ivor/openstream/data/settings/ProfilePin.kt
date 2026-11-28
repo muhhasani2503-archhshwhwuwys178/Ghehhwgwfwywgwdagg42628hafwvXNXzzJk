@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.settings
+package com.ivor.cloudplay.data.settings
 
 import java.security.MessageDigest
 import java.security.SecureRandom

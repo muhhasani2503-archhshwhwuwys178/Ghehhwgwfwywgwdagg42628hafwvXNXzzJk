@@ -1,11 +1,11 @@
-package com.ivor.openstream.data.repository
+package com.ivor.cloudplay.data.repository
 
 import android.util.Log
-import com.ivor.openstream.data.streaming.BROWSER_USER_AGENT
-import com.ivor.openstream.data.streaming.anime.AnimeEpisodeMapper
-import com.ivor.openstream.domain.model.MediaIdentity
-import com.ivor.openstream.domain.model.SkipSegment
-import com.ivor.openstream.domain.model.SkipType
+import com.ivor.cloudplay.data.streaming.BROWSER_USER_AGENT
+import com.ivor.cloudplay.data.streaming.anime.AnimeEpisodeMapper
+import com.ivor.cloudplay.domain.model.MediaIdentity
+import com.ivor.cloudplay.domain.model.SkipSegment
+import com.ivor.cloudplay.domain.model.SkipType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable

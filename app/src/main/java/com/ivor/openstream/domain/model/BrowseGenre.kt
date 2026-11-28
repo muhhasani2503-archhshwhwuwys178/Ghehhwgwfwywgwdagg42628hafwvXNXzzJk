@@ -1,7 +1,7 @@
-package com.ivor.openstream.domain.model
+package com.ivor.cloudplay.domain.model
 
 import androidx.annotation.StringRes
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 
 /**
  * Genres offered on the Search page. TMDB numbers movie and TV genres differently, and some genres

@@ -1,8 +1,8 @@
-package com.ivor.openstream.presentation.lists
+package com.ivor.cloudplay.presentation.lists
 
-import com.ivor.openstream.presentation.components.bottomContentPadding
-import com.ivor.openstream.R
-import com.ivor.openstream.presentation.components.byWidth
+import com.ivor.cloudplay.presentation.components.bottomContentPadding
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.presentation.components.byWidth
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -56,10 +56,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
-import com.ivor.openstream.data.local.entity.CustomListItemEntity
-import com.ivor.openstream.presentation.components.LibraryEmptyState
-import com.ivor.openstream.presentation.components.LibraryHeader
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.data.local.entity.CustomListItemEntity
+import com.ivor.cloudplay.presentation.components.LibraryEmptyState
+import com.ivor.cloudplay.presentation.components.LibraryHeader
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 import kotlinx.coroutines.launch
 
 /** One custom list: its titles, and renaming or deleting it. */

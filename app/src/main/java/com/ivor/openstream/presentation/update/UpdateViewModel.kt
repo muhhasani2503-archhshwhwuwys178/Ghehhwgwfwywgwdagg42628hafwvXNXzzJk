@@ -1,7 +1,7 @@
-package com.ivor.openstream.presentation.update
+package com.ivor.cloudplay.presentation.update
 
 import android.app.DownloadManager
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
@@ -11,10 +11,10 @@ import android.provider.Settings
 import androidx.core.content.FileProvider
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ivor.openstream.BuildConfig
-import com.ivor.openstream.data.remote.GithubApi
-import com.ivor.openstream.data.remote.GithubAssetDto
-import com.ivor.openstream.data.remote.GithubReleaseDto
+import com.ivor.cloudplay.BuildConfig
+import com.ivor.cloudplay.data.remote.GithubApi
+import com.ivor.cloudplay.data.remote.GithubAssetDto
+import com.ivor.cloudplay.data.remote.GithubReleaseDto
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job

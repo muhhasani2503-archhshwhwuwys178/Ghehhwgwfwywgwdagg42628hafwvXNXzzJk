@@ -1,8 +1,8 @@
-package com.ivor.openstream.data.streaming.anime
+package com.ivor.cloudplay.data.streaming.anime
 
-import com.ivor.openstream.data.remote.TmdbApi
-import com.ivor.openstream.data.streaming.BROWSER_USER_AGENT
-import com.ivor.openstream.domain.model.MediaIdentity
+import com.ivor.cloudplay.data.remote.TmdbApi
+import com.ivor.cloudplay.data.streaming.BROWSER_USER_AGENT
+import com.ivor.cloudplay.domain.model.MediaIdentity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex

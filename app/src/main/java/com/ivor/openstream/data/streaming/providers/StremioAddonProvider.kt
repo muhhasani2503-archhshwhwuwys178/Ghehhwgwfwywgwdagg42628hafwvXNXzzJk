@@ -1,13 +1,13 @@
-package com.ivor.openstream.data.streaming.providers
+package com.ivor.cloudplay.data.streaming.providers
 
 import android.util.Log
-import com.ivor.openstream.data.streaming.BROWSER_USER_AGENT
-import com.ivor.openstream.data.streaming.StreamProvider
-import com.ivor.openstream.data.subtitles.SavedSubtitleRepository
-import com.ivor.openstream.domain.model.MediaIdentity
-import com.ivor.openstream.domain.model.StreamQuality
-import com.ivor.openstream.domain.model.StreamSubtitle
-import com.ivor.openstream.domain.model.VideoServer
+import com.ivor.cloudplay.data.streaming.BROWSER_USER_AGENT
+import com.ivor.cloudplay.data.streaming.StreamProvider
+import com.ivor.cloudplay.data.subtitles.SavedSubtitleRepository
+import com.ivor.cloudplay.domain.model.MediaIdentity
+import com.ivor.cloudplay.domain.model.StreamQuality
+import com.ivor.cloudplay.domain.model.StreamSubtitle
+import com.ivor.cloudplay.domain.model.VideoServer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope

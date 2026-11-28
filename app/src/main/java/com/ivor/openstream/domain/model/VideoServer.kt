@@ -1,4 +1,4 @@
-package com.ivor.openstream.domain.model
+package com.ivor.cloudplay.domain.model
 
 data class VideoServer(
     val id: String,

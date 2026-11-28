@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.streaming.anime
+package com.ivor.cloudplay.data.streaming.anime
 
 /**
  * Expands Dean Edwards' p.a.c.k.e.r scripts:

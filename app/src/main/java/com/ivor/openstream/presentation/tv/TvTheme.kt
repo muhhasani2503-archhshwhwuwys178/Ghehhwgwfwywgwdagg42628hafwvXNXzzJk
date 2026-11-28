@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.tv
+package com.ivor.cloudplay.presentation.tv
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography

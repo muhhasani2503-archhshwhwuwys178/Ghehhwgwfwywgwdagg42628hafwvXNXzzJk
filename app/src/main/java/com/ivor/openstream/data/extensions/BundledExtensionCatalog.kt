@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.extensions
+package com.ivor.cloudplay.data.extensions
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -20,7 +20,7 @@ class BundledExtensionCatalog @Inject constructor(
         val repo = parser.parseRepo(raw)
         CachedRepoSnapshot(
             url = OFFICIAL_REPO_URL,
-            name = repo.name?.trim().orEmpty().ifEmpty { "OpenStream Official" },
+            name = repo.name?.trim().orEmpty().ifEmpty { "CloudPlay Official" },
             description = repo.description?.trim().orEmpty(),
             iconUrl = repo.iconUrl,
             website = repo.website,
@@ -49,7 +49,7 @@ class BundledExtensionCatalog @Inject constructor(
     companion object {
         const val ASSET_PATH = "extensions/official-repo.json"
         const val OFFICIAL_REPO_URL =
-            "https://raw.githubusercontent.com/Ivorisnoob/OpenStream/main/extensions/index.json"
+            "https://raw.githubusercontent.com/Ivorisnoob/CloudPlay/main/extensions/index.json"
         val OFFICIAL_REPO_ID: String = RepoUrlNormalizer.repoId(OFFICIAL_REPO_URL)
     }
 }

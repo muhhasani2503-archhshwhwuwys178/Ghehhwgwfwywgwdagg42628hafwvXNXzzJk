@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.settings
+package com.ivor.cloudplay.presentation.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -88,10 +88,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.ivor.openstream.BuildConfig
-import com.ivor.openstream.R
-import com.ivor.openstream.presentation.components.ExpressiveBackButton
-import com.ivor.openstream.ui.theme.groupedPageColor
+import com.ivor.cloudplay.BuildConfig
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.presentation.components.ExpressiveBackButton
+import com.ivor.cloudplay.ui.theme.groupedPageColor
 
 // region Model
 

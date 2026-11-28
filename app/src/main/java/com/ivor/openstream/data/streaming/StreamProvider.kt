@@ -1,7 +1,7 @@
-package com.ivor.openstream.data.streaming
+package com.ivor.cloudplay.data.streaming
 
-import com.ivor.openstream.domain.model.MediaIdentity
-import com.ivor.openstream.domain.model.VideoServer
+import com.ivor.cloudplay.domain.model.MediaIdentity
+import com.ivor.cloudplay.domain.model.VideoServer
 
 interface StreamProvider {
     val id: String

@@ -29,11 +29,11 @@ val hasReleaseSigning = listOf(
 ).all { !it.isNullOrBlank() }
 
 android {
-    namespace = "com.ivor.openstream"
+    namespace = "com.ivor.cloudplay"
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.ivor.openstream"
+        applicationId = "com.ivor.cloudplay"
         minSdk = 26
         targetSdk = 36
         versionCode = 8

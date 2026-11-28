@@ -220,13 +220,13 @@ jobs:
             exit 1
           fi
 
-          cp "${apks[0]}" release-dist/OpenStream.apk
+          cp "${apks[0]}" release-dist/CloudPlay.apk
 
       - name: Upload Release APK
         uses: actions/upload-artifact@v7
         with:
-          name: OpenStream
-          path: release-dist/OpenStream.apk
+          name: CloudPlay
+          path: release-dist/CloudPlay.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -243,14 +243,14 @@ jobs:
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: openstream-build-${{ github.run_number }}
-          name: OpenStream ${{ github.run_number }}
+          tag_name: cloudplay-build-${{ github.run_number }}
+          name: CloudPlay ${{ github.run_number }}
           body: |
-            OpenStream APK Release
+            CloudPlay APK Release
 
             Build Number: ${{ github.run_number }}
             Commit: ${{ github.sha }}
-          files: release-dist/OpenStream.apk
+          files: release-dist/CloudPlay.apk
           prerelease: false
           make_latest: true
           fail_on_unmatched_files: true

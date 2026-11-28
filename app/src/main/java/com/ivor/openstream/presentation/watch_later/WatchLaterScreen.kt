@@ -1,11 +1,11 @@
-package com.ivor.openstream.presentation.watch_later
+package com.ivor.cloudplay.presentation.watch_later
 
-import com.ivor.openstream.ui.theme.onScrim
-import com.ivor.openstream.presentation.components.bottomContentPadding
-import com.ivor.openstream.R
+import com.ivor.cloudplay.ui.theme.onScrim
+import com.ivor.cloudplay.presentation.components.bottomContentPadding
+import com.ivor.cloudplay.R
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CalendarMonth
-import com.ivor.openstream.presentation.components.byWidth
+import com.ivor.cloudplay.presentation.components.byWidth
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -68,19 +68,19 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
-import com.ivor.openstream.data.local.entity.WatchLaterEntity
-import com.ivor.openstream.presentation.components.ChoiceChips
-import com.ivor.openstream.presentation.components.LibraryEmptyState
-import com.ivor.openstream.presentation.components.LibraryHeader
-import com.ivor.openstream.presentation.components.LocalSearchField
-import com.ivor.openstream.presentation.lists.ListCard
-import com.ivor.openstream.presentation.lists.ListNameDialog
-import com.ivor.openstream.presentation.lists.NewListCard
+import com.ivor.cloudplay.data.local.entity.WatchLaterEntity
+import com.ivor.cloudplay.presentation.components.ChoiceChips
+import com.ivor.cloudplay.presentation.components.LibraryEmptyState
+import com.ivor.cloudplay.presentation.components.LibraryHeader
+import com.ivor.cloudplay.presentation.components.LocalSearchField
+import com.ivor.cloudplay.presentation.lists.ListCard
+import com.ivor.cloudplay.presentation.lists.ListNameDialog
+import com.ivor.cloudplay.presentation.lists.NewListCard
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items as lazyItems
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 import kotlinx.coroutines.launch
 import java.util.Locale
 

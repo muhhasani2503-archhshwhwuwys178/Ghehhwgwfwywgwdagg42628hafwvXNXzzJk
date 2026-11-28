@@ -1,4 +1,4 @@
-package com.ivor.openstream.domain.model
+package com.ivor.cloudplay.domain.model
 
 /** Someone who watches on this device, with their own library and progress. */
 data class Profile(

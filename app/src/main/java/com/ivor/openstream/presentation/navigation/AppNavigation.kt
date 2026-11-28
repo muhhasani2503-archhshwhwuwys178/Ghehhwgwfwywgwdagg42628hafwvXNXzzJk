@@ -1,6 +1,6 @@
-package com.ivor.openstream.presentation.navigation
+package com.ivor.cloudplay.presentation.navigation
 
-import com.ivor.openstream.data.local.entity.LOCAL_MEDIA_TYPE
+import com.ivor.cloudplay.data.local.entity.LOCAL_MEDIA_TYPE
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import androidx.annotation.StringRes
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -30,30 +30,30 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import com.ivor.openstream.presentation.details.DetailsScreen
-import com.ivor.openstream.presentation.person.PersonScreen
-import com.ivor.openstream.presentation.home.HomeScreen
-import com.ivor.openstream.presentation.downloads.DownloadsScreen
-import com.ivor.openstream.presentation.player.PlayerScreen
-import com.ivor.openstream.presentation.search.SearchScreen
-import com.ivor.openstream.presentation.watch_history.WatchHistoryScreen
-import com.ivor.openstream.presentation.watch_later.WatchLaterScreen
-import com.ivor.openstream.presentation.update.UpdateScreen
-import com.ivor.openstream.presentation.settings.SettingsScreen
-import com.ivor.openstream.presentation.settings.VideoShaderSettingsScreen
-import com.ivor.openstream.presentation.marketplace.MarketplaceScreen
-import com.ivor.openstream.presentation.player.session.MiniPlayer
-import com.ivor.openstream.presentation.lists.CustomListScreen
-import com.ivor.openstream.data.settings.NavBarStyle
-import com.ivor.openstream.data.settings.StartScreen
-import com.ivor.openstream.presentation.profiles.ManageProfilesScreen
-import com.ivor.openstream.presentation.profiles.ProfilesViewModel
-import com.ivor.openstream.presentation.profiles.WhoIsWatchingScreen
+import com.ivor.cloudplay.presentation.details.DetailsScreen
+import com.ivor.cloudplay.presentation.person.PersonScreen
+import com.ivor.cloudplay.presentation.home.HomeScreen
+import com.ivor.cloudplay.presentation.downloads.DownloadsScreen
+import com.ivor.cloudplay.presentation.player.PlayerScreen
+import com.ivor.cloudplay.presentation.search.SearchScreen
+import com.ivor.cloudplay.presentation.watch_history.WatchHistoryScreen
+import com.ivor.cloudplay.presentation.watch_later.WatchLaterScreen
+import com.ivor.cloudplay.presentation.update.UpdateScreen
+import com.ivor.cloudplay.presentation.settings.SettingsScreen
+import com.ivor.cloudplay.presentation.settings.VideoShaderSettingsScreen
+import com.ivor.cloudplay.presentation.marketplace.MarketplaceScreen
+import com.ivor.cloudplay.presentation.player.session.MiniPlayer
+import com.ivor.cloudplay.presentation.lists.CustomListScreen
+import com.ivor.cloudplay.data.settings.NavBarStyle
+import com.ivor.cloudplay.data.settings.StartScreen
+import com.ivor.cloudplay.presentation.profiles.ManageProfilesScreen
+import com.ivor.cloudplay.presentation.profiles.ProfilesViewModel
+import com.ivor.cloudplay.presentation.profiles.WhoIsWatchingScreen
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.saveable.rememberSaveable
-import com.ivor.openstream.presentation.welcome.WelcomeSheet
-import com.ivor.openstream.presentation.shortcuts.AppShortcut
-import com.ivor.openstream.presentation.shortcuts.ShortcutRequest
+import com.ivor.cloudplay.presentation.welcome.WelcomeSheet
+import com.ivor.cloudplay.presentation.shortcuts.AppShortcut
+import com.ivor.cloudplay.presentation.shortcuts.ShortcutRequest
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -65,8 +65,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import com.ivor.openstream.ui.theme.ExpressiveShapes
-import com.ivor.openstream.presentation.player.session.MiniPlayerViewModel
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.presentation.player.session.MiniPlayerViewModel
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.WindowInsets
@@ -80,7 +80,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.ui.unit.IntOffset
-import com.ivor.openstream.presentation.components.ExpressiveMotion
+import com.ivor.cloudplay.presentation.components.ExpressiveMotion
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -110,7 +110,7 @@ import androidx.compose.material3.WideNavigationRail
 import androidx.compose.material3.WideNavigationRailDefaults
 import androidx.compose.material3.WideNavigationRailItem
 import androidx.compose.runtime.CompositionLocalProvider
-import com.ivor.openstream.presentation.components.LocalWindowWidthClass
+import com.ivor.cloudplay.presentation.components.LocalWindowWidthClass
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -250,7 +250,7 @@ fun AppNavigation(
     // Tablets keep the rail on every screen but the player; phones only show the toolbar on tabs.
     val showRail = !isCompact && !isOnPlayer
     // "Remove animations" kills screen transitions as well as in-screen motion.
-    val animatedNav = !com.ivor.openstream.presentation.components.ExpressiveMotion.reducedMotion()
+    val animatedNav = !com.ivor.cloudplay.presentation.components.ExpressiveMotion.reducedMotion()
     // Set when the mini player opens the player, so it rises out of the card instead of fading in.
     var playerFromMini by remember { mutableStateOf(false) }
     LaunchedEffect(isOnPlayer) { if (!isOnPlayer) playerFromMini = false }
@@ -367,7 +367,7 @@ fun AppNavigation(
                 }
 
                 composable(Screen.Calendar.route) {
-                    com.ivor.openstream.presentation.calendar.CalendarScreen(
+                    com.ivor.cloudplay.presentation.calendar.CalendarScreen(
                         onBackClick = { navController.popBackStack() },
                         onOpenDetails = { id, type ->
                             navController.navigate(Screen.Details.createRoute(type, id))

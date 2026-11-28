@@ -1,7 +1,7 @@
-package com.ivor.openstream.domain.matching
+package com.ivor.cloudplay.domain.matching
 
-import com.ivor.openstream.domain.matching.TitleMatcher.Candidate
-import com.ivor.openstream.domain.matching.TitleMatcher.RatedTitle
+import com.ivor.cloudplay.domain.matching.TitleMatcher.Candidate
+import com.ivor.cloudplay.domain.matching.TitleMatcher.RatedTitle
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

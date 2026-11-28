@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.calendar
+package com.ivor.cloudplay.presentation.calendar
 
 import android.text.format.DateFormat
 import android.text.format.DateUtils

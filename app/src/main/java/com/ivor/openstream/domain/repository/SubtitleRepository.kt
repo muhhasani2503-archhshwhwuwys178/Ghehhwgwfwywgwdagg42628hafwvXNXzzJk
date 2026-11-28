@@ -1,7 +1,7 @@
-package com.ivor.openstream.domain.repository
+package com.ivor.cloudplay.domain.repository
 
-import com.ivor.openstream.data.remote.model.SubtitleDto
-import com.ivor.openstream.domain.model.MediaIdentity
+import com.ivor.cloudplay.data.remote.model.SubtitleDto
+import com.ivor.cloudplay.domain.model.MediaIdentity
 
 interface SubtitleRepository {
     /** External subtitles for a movie or episode, best matches first. Empty when none are found. */

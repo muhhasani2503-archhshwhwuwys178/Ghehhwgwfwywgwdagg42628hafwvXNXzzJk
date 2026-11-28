@@ -1,11 +1,11 @@
-package com.ivor.openstream.presentation.profiles
+package com.ivor.cloudplay.presentation.profiles
 
-import com.ivor.openstream.presentation.components.CenteredListBox
-import com.ivor.openstream.R
+import com.ivor.cloudplay.presentation.components.CenteredListBox
+import com.ivor.cloudplay.R
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
-import com.ivor.openstream.presentation.components.ExpressiveMotion
+import com.ivor.cloudplay.presentation.components.ExpressiveMotion
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -90,10 +90,10 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.ivor.openstream.data.settings.ProfilePin
-import com.ivor.openstream.domain.model.Profile
-import com.ivor.openstream.presentation.components.LibraryHeader
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.data.settings.ProfilePin
+import com.ivor.cloudplay.domain.model.Profile
+import com.ivor.cloudplay.presentation.components.LibraryHeader
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

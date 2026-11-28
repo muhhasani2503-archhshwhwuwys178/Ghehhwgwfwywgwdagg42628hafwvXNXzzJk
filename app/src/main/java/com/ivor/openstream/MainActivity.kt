@@ -1,4 +1,4 @@
-package com.ivor.openstream
+package com.ivor.cloudplay
 
 import android.content.Context
 import android.content.Intent
@@ -20,20 +20,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.ivor.openstream.presentation.navigation.AppNavigation
-import com.ivor.openstream.presentation.navigation.DeepLinkRequest
-import com.ivor.openstream.presentation.navigation.DeepLinks
-import com.ivor.openstream.presentation.tv.TvNavigation
-import com.ivor.openstream.presentation.tv.rememberTvMode
+import com.ivor.cloudplay.presentation.navigation.AppNavigation
+import com.ivor.cloudplay.presentation.navigation.DeepLinkRequest
+import com.ivor.cloudplay.presentation.navigation.DeepLinks
+import com.ivor.cloudplay.presentation.tv.TvNavigation
+import com.ivor.cloudplay.presentation.tv.rememberTvMode
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
-import com.ivor.openstream.data.settings.AppSettingsStore
-import com.ivor.openstream.data.settings.AppLocale
-import com.ivor.openstream.data.settings.ThemeMode
-import com.ivor.openstream.presentation.player.session.PlaybackSession
-import com.ivor.openstream.presentation.shortcuts.AppShortcut
-import com.ivor.openstream.presentation.shortcuts.ShortcutRequest
-import com.ivor.openstream.ui.theme.OpenStreamTheme
+import com.ivor.cloudplay.data.settings.AppSettingsStore
+import com.ivor.cloudplay.data.settings.AppLocale
+import com.ivor.cloudplay.data.settings.ThemeMode
+import com.ivor.cloudplay.presentation.player.session.PlaybackSession
+import com.ivor.cloudplay.presentation.shortcuts.AppShortcut
+import com.ivor.cloudplay.presentation.shortcuts.ShortcutRequest
+import com.ivor.cloudplay.ui.theme.CloudPlayTheme
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -114,7 +114,7 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
-            OpenStreamTheme(
+            CloudPlayTheme(
                 darkTheme = darkTheme,
                 dynamicColor = if (tvMode) false else settings.dynamicColor,
                 amoled = amoled

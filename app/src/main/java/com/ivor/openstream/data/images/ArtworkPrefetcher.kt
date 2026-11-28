@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.images
+package com.ivor.cloudplay.data.images
 
 import android.app.ActivityManager
 import android.content.Context
@@ -8,7 +8,7 @@ import coil3.SingletonImageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.size.Size
-import com.ivor.openstream.data.settings.AppSettingsStore
+import com.ivor.cloudplay.data.settings.AppSettingsStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope

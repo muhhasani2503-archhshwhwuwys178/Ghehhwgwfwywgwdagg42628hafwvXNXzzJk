@@ -1,11 +1,11 @@
-package com.ivor.openstream.presentation.lists
+package com.ivor.cloudplay.presentation.lists
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ivor.openstream.data.local.entity.CustomListEntity
-import com.ivor.openstream.data.local.entity.CustomListItemEntity
-import com.ivor.openstream.data.repository.CustomListRepository
+import com.ivor.cloudplay.data.local.entity.CustomListEntity
+import com.ivor.cloudplay.data.local.entity.CustomListItemEntity
+import com.ivor.cloudplay.data.repository.CustomListRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

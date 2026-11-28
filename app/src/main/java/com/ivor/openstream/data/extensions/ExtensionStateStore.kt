@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.extensions
+package com.ivor.cloudplay.data.extensions
 
 import android.content.SharedPreferences
 import androidx.core.content.edit

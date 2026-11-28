@@ -1,4 +1,4 @@
-package com.ivor.openstream
+package com.ivor.cloudplay
 
 import org.junit.Test
 

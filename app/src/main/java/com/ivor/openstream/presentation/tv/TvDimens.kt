@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.tv
+package com.ivor.cloudplay.presentation.tv
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf

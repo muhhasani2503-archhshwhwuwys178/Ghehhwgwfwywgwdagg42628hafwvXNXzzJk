@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.settings
+package com.ivor.cloudplay.presentation.settings
 
 import android.content.Context
 import android.content.Intent

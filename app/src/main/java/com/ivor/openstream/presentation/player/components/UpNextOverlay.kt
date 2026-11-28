@@ -1,7 +1,7 @@
-package com.ivor.openstream.presentation.player.components
+package com.ivor.cloudplay.presentation.player.components
 
 import androidx.compose.animation.core.Animatable
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import kotlinx.coroutines.delay
@@ -51,9 +51,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.ivor.openstream.presentation.components.ExpressiveMotion
-import com.ivor.openstream.presentation.player.NextEpisodeTarget
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.presentation.components.ExpressiveMotion
+import com.ivor.cloudplay.presentation.player.NextEpisodeTarget
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 
 private const val UP_NEXT_COUNTDOWN_MS = 8_000
 

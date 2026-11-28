@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.settings
+package com.ivor.cloudplay.presentation.settings
 
 import android.app.Activity
 import android.os.Build
@@ -37,24 +37,24 @@ import androidx.compose.material.icons.filled.Theaters
 import androidx.compose.material.icons.filled.Tv
 import androidx.compose.material.icons.filled.Vibration
 import androidx.compose.ui.platform.LocalUriHandler
-import com.ivor.openstream.data.playback.VolumeBooster
-import com.ivor.openstream.data.settings.AutoDeleteWatched
-import com.ivor.openstream.data.settings.CaptionStyleSettings
-import com.ivor.openstream.data.settings.CaptionTextColor
-import com.ivor.openstream.data.settings.CaptionEdge
-import com.ivor.openstream.data.settings.CaptionFont
-import com.ivor.openstream.data.settings.CaptionPlacement
+import com.ivor.cloudplay.data.playback.VolumeBooster
+import com.ivor.cloudplay.data.settings.AutoDeleteWatched
+import com.ivor.cloudplay.data.settings.CaptionStyleSettings
+import com.ivor.cloudplay.data.settings.CaptionTextColor
+import com.ivor.cloudplay.data.settings.CaptionEdge
+import com.ivor.cloudplay.data.settings.CaptionFont
+import com.ivor.cloudplay.data.settings.CaptionPlacement
 import androidx.compose.material.icons.filled.VerticalAlignCenter
-import com.ivor.openstream.presentation.player.components.captionPositionLabel
+import com.ivor.cloudplay.presentation.player.components.captionPositionLabel
 import androidx.compose.material.icons.filled.BorderStyle
 import androidx.compose.material.icons.filled.FontDownload
 import androidx.compose.material.icons.filled.FormatBold
 import androidx.compose.material.icons.filled.UnfoldMore
-import com.ivor.openstream.data.settings.HomeRows
-import com.ivor.openstream.data.settings.PlayerPreferences
-import com.ivor.openstream.data.settings.SourceSearchMode
-import com.ivor.openstream.data.settings.StartScreen
-import com.ivor.openstream.domain.model.StreamingService
+import com.ivor.cloudplay.data.settings.HomeRows
+import com.ivor.cloudplay.data.settings.PlayerPreferences
+import com.ivor.cloudplay.data.settings.SourceSearchMode
+import com.ivor.cloudplay.data.settings.StartScreen
+import com.ivor.cloudplay.domain.model.StreamingService
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material.icons.filled.BrightnessMedium
 import androidx.compose.material.icons.filled.BugReport
@@ -111,19 +111,19 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.ivor.openstream.BuildConfig
-import com.ivor.openstream.R
-import com.ivor.openstream.data.backup.LibraryBackup
-import com.ivor.openstream.data.settings.AppLocale
-import com.ivor.openstream.data.settings.AppSettings
-import com.ivor.openstream.data.settings.CacheSize
-import com.ivor.openstream.data.settings.DnsProvider
-import com.ivor.openstream.data.settings.NavBarStyle
-import com.ivor.openstream.data.settings.PipAction
-import com.ivor.openstream.data.settings.ThemeMode
-import com.ivor.openstream.data.settings.VideoGestureCustomization
-import com.ivor.openstream.presentation.components.isCompactWidth
-import com.ivor.openstream.presentation.downloads.formatBytes
+import com.ivor.cloudplay.BuildConfig
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.backup.LibraryBackup
+import com.ivor.cloudplay.data.settings.AppLocale
+import com.ivor.cloudplay.data.settings.AppSettings
+import com.ivor.cloudplay.data.settings.CacheSize
+import com.ivor.cloudplay.data.settings.DnsProvider
+import com.ivor.cloudplay.data.settings.NavBarStyle
+import com.ivor.cloudplay.data.settings.PipAction
+import com.ivor.cloudplay.data.settings.ThemeMode
+import com.ivor.cloudplay.data.settings.VideoGestureCustomization
+import com.ivor.cloudplay.presentation.components.isCompactWidth
+import com.ivor.cloudplay.presentation.downloads.formatBytes
 
 /**
  * Settings: a parent page of categories (Personalization, Playback...), each opening its own page;
@@ -981,7 +981,7 @@ fun SettingsScreen(
                             title = stringResource(R.string.st_backup),
                             summary = stringResource(R.string.st_backup_hint),
                             enabled = !isWorking,
-                            onClick = { exportBackup.launch("openstream-backup-${fileDate()}.json") }
+                            onClick = { exportBackup.launch("cloudplay-backup-${fileDate()}.json") }
                         ),
                         entry.navigation(
                             key = "restore",
@@ -1119,7 +1119,7 @@ fun SettingsScreen(
                             },
                             enabled = !isWorking,
                             onClick = {
-                                exportDiagnostics.launch("openstream-diagnostics-${fileDate(withTime = true)}.txt")
+                                exportDiagnostics.launch("cloudplay-diagnostics-${fileDate(withTime = true)}.txt")
                             }
                         ),
                         if (crashCount > 0) {
@@ -1283,7 +1283,7 @@ private fun fileDate(withTime: Boolean = false): String =
 private fun formatSpeed(speed: Float): String =
     if (speed % 1f == 0f) speed.toInt().toString() else speed.toString().trimEnd('0')
 
-/** The OpenStream community, where problems are reported and answered. */
+/** The CloudPlay community, where problems are reported and answered. */
 private const val COMMUNITY_URL = "https://t.me/ivorisnoob_chat"
 
 private fun startScreenLabel(screen: StartScreen): Int = when (screen) {

@@ -1,9 +1,9 @@
-package com.ivor.openstream.data.repository
+package com.ivor.cloudplay.data.repository
 
-import com.ivor.openstream.data.remote.model.AiringEpisodeDto
-import com.ivor.openstream.domain.repository.AnimeRepository
-import com.ivor.openstream.domain.repository.WatchLaterRepository
-import com.ivor.openstream.domain.repository.WatchProgressRepository
+import com.ivor.cloudplay.data.remote.model.AiringEpisodeDto
+import com.ivor.cloudplay.domain.repository.AnimeRepository
+import com.ivor.cloudplay.domain.repository.WatchLaterRepository
+import com.ivor.cloudplay.domain.repository.WatchProgressRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.extensions
+package com.ivor.cloudplay.data.extensions
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

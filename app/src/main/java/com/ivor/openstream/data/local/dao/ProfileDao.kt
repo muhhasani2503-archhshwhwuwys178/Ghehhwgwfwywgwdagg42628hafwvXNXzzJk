@@ -1,10 +1,10 @@
-package com.ivor.openstream.data.local.dao
+package com.ivor.cloudplay.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
-import com.ivor.openstream.data.local.entity.ProfileEntity
+import com.ivor.cloudplay.data.local.entity.ProfileEntity
 import kotlinx.coroutines.flow.Flow
 
 @Dao

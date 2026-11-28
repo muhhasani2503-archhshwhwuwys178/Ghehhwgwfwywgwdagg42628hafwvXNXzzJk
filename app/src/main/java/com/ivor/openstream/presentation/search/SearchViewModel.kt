@@ -1,15 +1,15 @@
-package com.ivor.openstream.presentation.search
+package com.ivor.cloudplay.presentation.search
 
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ivor.openstream.R
-import com.ivor.openstream.data.remote.model.AnimeDto
-import com.ivor.openstream.domain.model.AnimeCatalog
-import com.ivor.openstream.domain.model.BrowseGenre
-import com.ivor.openstream.domain.repository.AnimeRepository
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.remote.model.AnimeDto
+import com.ivor.cloudplay.domain.model.AnimeCatalog
+import com.ivor.cloudplay.domain.model.BrowseGenre
+import com.ivor.cloudplay.domain.repository.AnimeRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job

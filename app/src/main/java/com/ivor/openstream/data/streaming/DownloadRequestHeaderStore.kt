@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.streaming
+package com.ivor.cloudplay.data.streaming
 
 import android.content.SharedPreferences
 import android.net.Uri

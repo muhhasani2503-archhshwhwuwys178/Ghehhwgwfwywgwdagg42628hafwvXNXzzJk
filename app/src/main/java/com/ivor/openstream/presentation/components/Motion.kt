@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.components
+package com.ivor.cloudplay.presentation.components
 
 import android.provider.Settings
 import androidx.compose.animation.core.AnimationSpec
@@ -13,7 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 
 /**
- * Shared expressive-motion vocabulary. `OpenStreamTheme` opts into
+ * Shared expressive-motion vocabulary. `CloudPlayTheme` opts into
  * `MotionScheme.expressive()`; hand-rolled animations should read their specs from here
  * instead of hard-coding `tween(...)` durations, and go instant when the user enabled
  * "Remove animations" (animator scale 0).

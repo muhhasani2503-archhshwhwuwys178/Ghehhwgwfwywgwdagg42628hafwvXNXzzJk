@@ -1,7 +1,7 @@
-package com.ivor.openstream.domain.model
+package com.ivor.cloudplay.domain.model
 
 import androidx.annotation.StringRes
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 
 enum class StreamQuality(val label: String, @StringRes val labelRes: Int?, val rank: Int) {
     Q360("360p", R.string.q_360p, 0),

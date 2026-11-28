@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.player.components
+package com.ivor.cloudplay.presentation.player.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,9 +42,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalHapticFeedback
-import com.ivor.openstream.R
-import com.ivor.openstream.data.settings.VideoShaderCustomization
-import com.ivor.openstream.data.settings.VideoShaderPreset
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.settings.VideoShaderCustomization
+import com.ivor.cloudplay.data.settings.VideoShaderPreset
 import kotlin.math.abs
 import kotlin.math.roundToInt
 

@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.tv
+package com.ivor.cloudplay.presentation.tv
 
 import androidx.compose.runtime.Composable
 
@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
  * settings panel are shared with the phone build, because duplicating them would put the
  * two players on different source logic. What TV adds is passed through `tvControls`,
  * which is what enables the D-pad control bar, the media notification and the leanback
- * start (see [com.ivor.openstream.presentation.player.PlayerScreen]).
+ * start (see [com.ivor.cloudplay.presentation.player.PlayerScreen]).
  *
  * The three TV-specific playback problems are fixed at their source rather than here:
  *
@@ -31,7 +31,7 @@ fun TvPlayerScreen(
     onEpisodeClick: (season: Int, episode: Int) -> Unit,
     onOpenDetails: (mediaType: String, id: Int) -> Unit = { _, _ -> }
 ) {
-    com.ivor.openstream.presentation.player.PlayerScreen(
+    com.ivor.cloudplay.presentation.player.PlayerScreen(
         mediaType = mediaType,
         tmdbId = tmdbId,
         season = season,

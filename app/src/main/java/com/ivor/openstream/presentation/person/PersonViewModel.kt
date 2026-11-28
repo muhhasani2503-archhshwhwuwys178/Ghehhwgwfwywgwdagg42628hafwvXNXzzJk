@@ -1,13 +1,13 @@
-package com.ivor.openstream.presentation.person
+package com.ivor.cloudplay.presentation.person
 
 import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ivor.openstream.R
-import com.ivor.openstream.data.remote.TmdbApi
-import com.ivor.openstream.data.remote.model.AnimeDto
-import com.ivor.openstream.data.remote.model.PersonDto
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.remote.TmdbApi
+import com.ivor.cloudplay.data.remote.model.AnimeDto
+import com.ivor.cloudplay.data.remote.model.PersonDto
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow

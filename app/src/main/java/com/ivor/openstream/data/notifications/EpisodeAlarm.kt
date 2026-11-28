@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.notifications
+package com.ivor.cloudplay.data.notifications
 
 import android.app.AlarmManager
 import android.app.PendingIntent
@@ -11,7 +11,7 @@ import android.os.SystemClock
  * Inexact + elapsed-time based: batches with the system, costs no visible battery.
  */
 object EpisodeAlarm {
-    const val ACTION_CHECK = "com.ivor.openstream.EPISODE_CHECK"
+    const val ACTION_CHECK = "com.ivor.cloudplay.EPISODE_CHECK"
     private const val REQUEST_CODE = 41
     private const val INTERVAL_MS = AlarmManager.INTERVAL_DAY
 

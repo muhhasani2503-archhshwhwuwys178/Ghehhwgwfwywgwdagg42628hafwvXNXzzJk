@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.settings
+package com.ivor.cloudplay.presentation.settings
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue

@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.settings
+package com.ivor.cloudplay.presentation.settings
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
@@ -63,17 +63,17 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.ivor.openstream.R
-import com.ivor.openstream.data.playback.VideoShaderValidator
-import com.ivor.openstream.data.settings.VideoShaderCustomization
-import com.ivor.openstream.data.settings.VideoShaderPreset
-import com.ivor.openstream.presentation.components.CenteredListBox
-import com.ivor.openstream.presentation.components.ExpressiveBackButton
-import com.ivor.openstream.presentation.player.components.ShaderPictureSliders
-import com.ivor.openstream.presentation.player.components.icon
-import com.ivor.openstream.ui.theme.ExpressiveShapes
-import com.ivor.openstream.ui.theme.LocalAmoledBlack
-import com.ivor.openstream.ui.theme.groupedPageColor
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.playback.VideoShaderValidator
+import com.ivor.cloudplay.data.settings.VideoShaderCustomization
+import com.ivor.cloudplay.data.settings.VideoShaderPreset
+import com.ivor.cloudplay.presentation.components.CenteredListBox
+import com.ivor.cloudplay.presentation.components.ExpressiveBackButton
+import com.ivor.cloudplay.presentation.player.components.ShaderPictureSliders
+import com.ivor.cloudplay.presentation.player.components.icon
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.ui.theme.LocalAmoledBlack
+import com.ivor.cloudplay.ui.theme.groupedPageColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext

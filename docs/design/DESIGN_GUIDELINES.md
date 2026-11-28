@@ -1,14 +1,14 @@
-# OpenStream Design Guidelines
+# CloudPlay Design Guidelines
 
-> *Applying Material 3 Expressive Principles to OpenStream*
+> *Applying Material 3 Expressive Principles to CloudPlay*
 
-This document outlines the design philosophy and specific guidelines for building new features and screens in OpenStream. It synthesizes the latest Material 3 Expressive research to create an app that is not only functional but emotionally engaging.
+This document outlines the design philosophy and specific guidelines for building new features and screens in CloudPlay. It synthesizes the latest Material 3 Expressive research to create an app that is not only functional but emotionally engaging.
 
 ---
 
 ## Core Philosophy
 
-OpenStream aims to be **Vibrant, Personal, and Alive**.
+CloudPlay aims to be **Vibrant, Personal, and Alive**.
 
 *   **Vibrant:** Use bold colors and imagery to celebrate the content (anime).
 *   **Personal:** The app should feel like a personal collection, adapting to the user's taste.
@@ -16,7 +16,7 @@ OpenStream aims to be **Vibrant, Personal, and Alive**.
 
 ---
 
-## Expressive Tactics for OpenStream
+## Expressive Tactics for CloudPlay
 
 ### 1. Shape & Containment
 *   **Mix Shapes:** Don't use the same corner radius everywhere.
@@ -71,4 +71,4 @@ OpenStream aims to be **Vibrant, Personal, and Alive**.
 
 ---
 
-*This document serves as the source of truth for UI/UX decisions in OpenStream.*
+*This document serves as the source of truth for UI/UX decisions in CloudPlay.*

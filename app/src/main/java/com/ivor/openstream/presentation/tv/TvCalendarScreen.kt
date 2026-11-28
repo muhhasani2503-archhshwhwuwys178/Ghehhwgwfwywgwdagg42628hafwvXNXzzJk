@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.tv
+package com.ivor.cloudplay.presentation.tv
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -21,13 +21,13 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.ivor.openstream.R
-import com.ivor.openstream.data.images.TmdbImages
-import com.ivor.openstream.data.repository.UpcomingItem
-import com.ivor.openstream.data.repository.UpcomingKind
-import com.ivor.openstream.presentation.calendar.CalendarFilter
-import com.ivor.openstream.presentation.calendar.CalendarFormat
-import com.ivor.openstream.presentation.calendar.CalendarViewModel
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.images.TmdbImages
+import com.ivor.cloudplay.data.repository.UpcomingItem
+import com.ivor.cloudplay.data.repository.UpcomingKind
+import com.ivor.cloudplay.presentation.calendar.CalendarFilter
+import com.ivor.cloudplay.presentation.calendar.CalendarFormat
+import com.ivor.cloudplay.presentation.calendar.CalendarViewModel
 
 /**
  * The calendar for a remote: a row per day under the filter pills. OK plays what is already out and

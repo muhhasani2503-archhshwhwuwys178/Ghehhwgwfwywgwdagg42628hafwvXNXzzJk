@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.local.entity
+package com.ivor.cloudplay.data.local.entity
 
 import androidx.room.Entity
 

@@ -1,10 +1,10 @@
-package com.ivor.openstream.data.diagnostics
+package com.ivor.cloudplay.data.diagnostics
 
 import android.content.Context
 import android.os.Build
 import android.os.Process
-import com.ivor.openstream.BuildConfig
-import com.ivor.openstream.data.settings.AppSettingsStore
+import com.ivor.cloudplay.BuildConfig
+import com.ivor.cloudplay.data.settings.AppSettingsStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.OutputStream
@@ -31,7 +31,7 @@ class Diagnostics @Inject constructor(
     /** Writes device and app details, saved crashes and this process's recent log to [output]. */
     fun export(output: OutputStream) {
         output.bufferedWriter().use { writer ->
-            writer.appendLine("OpenStream diagnostics")
+            writer.appendLine("CloudPlay diagnostics")
             writer.appendLine("Created: ${timestamp(System.currentTimeMillis())}")
             writer.appendLine("App: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})${if (BuildConfig.DEBUG) " debug" else ""}")
             writer.appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL}")

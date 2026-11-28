@@ -1,4 +1,4 @@
-package com.ivor.openstream.domain.model
+package com.ivor.cloudplay.domain.model
 
 /** One episode (or movie) the user wants offline, with enough context to find a source later. */
 data class DownloadTarget(

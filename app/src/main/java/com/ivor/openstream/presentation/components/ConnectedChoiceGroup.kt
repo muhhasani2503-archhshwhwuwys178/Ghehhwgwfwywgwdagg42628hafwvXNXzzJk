@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.components
+package com.ivor.cloudplay.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues

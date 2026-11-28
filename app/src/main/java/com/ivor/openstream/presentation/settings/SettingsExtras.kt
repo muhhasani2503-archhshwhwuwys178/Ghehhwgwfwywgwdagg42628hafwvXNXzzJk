@@ -1,11 +1,11 @@
-package com.ivor.openstream.presentation.settings
+package com.ivor.cloudplay.presentation.settings
 
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.widthIn
-import com.ivor.openstream.presentation.player.components.CaptionText
-import com.ivor.openstream.presentation.player.components.captionEdgePadding
-import com.ivor.openstream.data.settings.CaptionPlacement
+import com.ivor.cloudplay.presentation.player.components.CaptionText
+import com.ivor.cloudplay.presentation.player.components.captionEdgePadding
+import com.ivor.cloudplay.data.settings.CaptionPlacement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import android.text.format.Formatter
@@ -79,12 +79,12 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ivor.openstream.R
-import com.ivor.openstream.data.downloads.DownloadStorage
-import com.ivor.openstream.data.settings.CaptionStyleSettings
-import com.ivor.openstream.data.settings.PlayerPreferences
-import com.ivor.openstream.data.settings.ProfilePin
-import com.ivor.openstream.data.subtitles.SavedSubtitleRepository
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.downloads.DownloadStorage
+import com.ivor.cloudplay.data.settings.CaptionStyleSettings
+import com.ivor.cloudplay.data.settings.PlayerPreferences
+import com.ivor.cloudplay.data.settings.ProfilePin
+import com.ivor.cloudplay.data.subtitles.SavedSubtitleRepository
 import java.util.Locale
 
 // Rows and dialogs for the settings that need more than a switch or a choice.
@@ -512,7 +512,7 @@ private val LIBRARIES = listOf(
     Library("SmoothMotion", "Ivor", null, "https://github.com/Ivorisnoob/smoothmotion-android")
 )
 
-/** OpenStream's own licence, the libraries it is built with, and the TMDB notice. */
+/** CloudPlay's own licence, the libraries it is built with, and the TMDB notice. */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 internal fun LicensesSheet(onDismiss: () -> Unit) {

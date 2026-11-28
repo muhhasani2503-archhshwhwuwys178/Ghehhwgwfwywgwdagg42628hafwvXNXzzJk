@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.calendar
+package com.ivor.cloudplay.presentation.calendar
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -62,18 +62,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
-import com.ivor.openstream.R
-import com.ivor.openstream.data.images.TmdbImages
-import com.ivor.openstream.data.remote.model.AnimeDto
-import com.ivor.openstream.data.repository.UpcomingItem
-import com.ivor.openstream.data.repository.UpcomingKind
-import com.ivor.openstream.presentation.components.CenteredListBox
-import com.ivor.openstream.presentation.components.ConnectedChoiceGroup
-import com.ivor.openstream.presentation.components.ExpressiveMotion
-import com.ivor.openstream.presentation.components.LibraryHeader
-import com.ivor.openstream.presentation.components.bottomContentPadding
-import com.ivor.openstream.ui.theme.ExpressiveShapes
-import com.ivor.openstream.ui.theme.onScrim
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.images.TmdbImages
+import com.ivor.cloudplay.data.remote.model.AnimeDto
+import com.ivor.cloudplay.data.repository.UpcomingItem
+import com.ivor.cloudplay.data.repository.UpcomingKind
+import com.ivor.cloudplay.presentation.components.CenteredListBox
+import com.ivor.cloudplay.presentation.components.ConnectedChoiceGroup
+import com.ivor.cloudplay.presentation.components.ExpressiveMotion
+import com.ivor.cloudplay.presentation.components.LibraryHeader
+import com.ivor.cloudplay.presentation.components.bottomContentPadding
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.ui.theme.onScrim
 import java.time.LocalDate
 
 /**

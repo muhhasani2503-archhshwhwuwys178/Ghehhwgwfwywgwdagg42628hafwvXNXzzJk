@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.tv
+package com.ivor.cloudplay.presentation.tv
 
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState

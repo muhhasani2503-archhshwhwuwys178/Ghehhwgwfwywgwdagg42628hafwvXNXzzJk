@@ -1,12 +1,12 @@
-package com.ivor.openstream.data.local.dao
+package com.ivor.cloudplay.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
-import com.ivor.openstream.data.local.entity.CustomListEntity
-import com.ivor.openstream.data.local.entity.CustomListItemEntity
+import com.ivor.cloudplay.data.local.entity.CustomListEntity
+import com.ivor.cloudplay.data.local.entity.CustomListItemEntity
 import kotlinx.coroutines.flow.Flow
 
 /** A list with its size and the posters of its newest titles, for list cards. */

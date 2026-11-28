@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.playback
+package com.ivor.cloudplay.data.playback
 
 import android.content.Context
 import android.opengl.EGL14
@@ -13,8 +13,8 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.BaseGlShaderProgram
 import androidx.media3.effect.GlEffect
 import androidx.media3.effect.GlShaderProgram
-import com.ivor.openstream.data.settings.VideoShaderCustomization
-import com.ivor.openstream.data.settings.VideoShaderPreset
+import com.ivor.cloudplay.data.settings.VideoShaderCustomization
+import com.ivor.cloudplay.data.settings.VideoShaderPreset
 
 /**
  * What the main thread tells the GL thread: one immutable snapshot, swapped

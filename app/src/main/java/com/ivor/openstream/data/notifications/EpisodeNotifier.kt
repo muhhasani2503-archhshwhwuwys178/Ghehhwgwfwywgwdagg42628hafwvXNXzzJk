@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.notifications
+package com.ivor.cloudplay.data.notifications
 
 import android.Manifest
 import android.app.NotificationChannel
@@ -11,13 +11,13 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
-import com.ivor.openstream.R
-import com.ivor.openstream.data.local.entity.ReminderEntity
-import com.ivor.openstream.data.repository.ReminderRepository
-import com.ivor.openstream.data.settings.AppSettingsStore
-import com.ivor.openstream.domain.repository.AnimeRepository
-import com.ivor.openstream.domain.repository.WatchLaterRepository
-import com.ivor.openstream.domain.repository.WatchProgressRepository
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.local.entity.ReminderEntity
+import com.ivor.cloudplay.data.repository.ReminderRepository
+import com.ivor.cloudplay.data.settings.AppSettingsStore
+import com.ivor.cloudplay.domain.repository.AnimeRepository
+import com.ivor.cloudplay.domain.repository.WatchLaterRepository
+import com.ivor.cloudplay.domain.repository.WatchProgressRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -154,7 +154,7 @@ class EpisodeNotifier @Inject constructor(
             reminder.title
         }
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_openstream)
+            .setSmallIcon(R.drawable.ic_stat_cloudplay)
             .setContentTitle(context.getString(R.string.notif_reminder_title))
             .setContentText(text)
             .setContentIntent(tap)
@@ -201,7 +201,7 @@ class EpisodeNotifier @Inject constructor(
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_openstream)
+            .setSmallIcon(R.drawable.ic_stat_cloudplay)
             .setContentTitle(context.getString(R.string.notif_episode_title))
             .setContentText(context.getString(R.string.notif_episode_text, title, season, episode))
             .setContentIntent(tap)

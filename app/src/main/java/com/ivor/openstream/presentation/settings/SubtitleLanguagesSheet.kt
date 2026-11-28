@@ -1,7 +1,7 @@
-package com.ivor.openstream.presentation.settings
+package com.ivor.cloudplay.presentation.settings
 
 import androidx.compose.foundation.layout.Arrangement
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -29,7 +29,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.ivor.openstream.data.subtitles.SavedSubtitleRepository
+import com.ivor.cloudplay.data.subtitles.SavedSubtitleRepository
 
 /** "English, Spanish", or "Off" when no language is picked. */
 @Composable

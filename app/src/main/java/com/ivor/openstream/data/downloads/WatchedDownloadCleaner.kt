@@ -1,10 +1,10 @@
-package com.ivor.openstream.data.downloads
+package com.ivor.cloudplay.data.downloads
 
-import com.ivor.openstream.data.settings.AppSettingsStore
-import com.ivor.openstream.data.settings.AutoDeleteWatched
-import com.ivor.openstream.domain.model.DownloadStatus
-import com.ivor.openstream.domain.repository.DownloadRepository
-import com.ivor.openstream.domain.repository.WatchProgressRepository
+import com.ivor.cloudplay.data.settings.AppSettingsStore
+import com.ivor.cloudplay.data.settings.AutoDeleteWatched
+import com.ivor.cloudplay.domain.model.DownloadStatus
+import com.ivor.cloudplay.domain.repository.DownloadRepository
+import com.ivor.cloudplay.domain.repository.WatchProgressRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -37,7 +37,7 @@ class WatchedDownloadCleaner @Inject constructor(
     private val mutex = Mutex()
     private var started = false
 
-    /** Starts watching; call once from [com.ivor.openstream.OpenStreamApp.onCreate]. */
+    /** Starts watching; call once from [com.ivor.cloudplay.CloudPlayApp.onCreate]. */
     fun start() {
         if (started) return
         started = true

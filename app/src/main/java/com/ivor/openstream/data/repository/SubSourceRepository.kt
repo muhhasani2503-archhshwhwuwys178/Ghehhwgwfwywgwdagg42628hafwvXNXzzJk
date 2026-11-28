@@ -1,12 +1,12 @@
-package com.ivor.openstream.data.repository
+package com.ivor.cloudplay.data.repository
 
 import android.content.Context
 import android.util.Log
-import com.ivor.openstream.R
-import com.ivor.openstream.data.remote.model.SubtitleDto
-import com.ivor.openstream.data.streaming.BROWSER_USER_AGENT
-import com.ivor.openstream.data.streaming.IdMappingService
-import com.ivor.openstream.domain.model.MediaIdentity
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.remote.model.SubtitleDto
+import com.ivor.cloudplay.data.streaming.BROWSER_USER_AGENT
+import com.ivor.cloudplay.data.streaming.IdMappingService
+import com.ivor.cloudplay.domain.model.MediaIdentity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll

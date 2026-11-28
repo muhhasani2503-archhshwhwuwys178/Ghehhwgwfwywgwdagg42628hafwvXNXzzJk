@@ -1,9 +1,9 @@
-package com.ivor.openstream.data.repository
+package com.ivor.cloudplay.data.repository
 
-import com.ivor.openstream.data.local.dao.WatchLaterDao
-import com.ivor.openstream.data.local.entity.WatchLaterEntity
-import com.ivor.openstream.data.settings.AppSettingsStore
-import com.ivor.openstream.domain.repository.WatchLaterRepository
+import com.ivor.cloudplay.data.local.dao.WatchLaterDao
+import com.ivor.cloudplay.data.local.entity.WatchLaterEntity
+import com.ivor.cloudplay.data.settings.AppSettingsStore
+import com.ivor.cloudplay.domain.repository.WatchLaterRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest

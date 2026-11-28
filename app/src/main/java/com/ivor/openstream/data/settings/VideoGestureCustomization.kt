@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.settings
+package com.ivor.cloudplay.data.settings
 
 import kotlinx.serialization.Serializable
 

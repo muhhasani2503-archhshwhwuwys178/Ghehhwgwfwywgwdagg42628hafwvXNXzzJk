@@ -1,7 +1,7 @@
-package com.ivor.openstream.presentation.downloads
+package com.ivor.cloudplay.presentation.downloads
 
 import androidx.activity.compose.rememberLauncherForActivityResult
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -74,11 +74,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.ivor.openstream.data.local.entity.DownloadEntity
-import com.ivor.openstream.data.remote.model.SubtitleDto
-import com.ivor.openstream.data.subtitles.SavedSubtitle
-import com.ivor.openstream.data.subtitles.SavedSubtitleRepository
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.data.local.entity.DownloadEntity
+import com.ivor.cloudplay.data.remote.model.SubtitleDto
+import com.ivor.cloudplay.data.subtitles.SavedSubtitle
+import com.ivor.cloudplay.data.subtitles.SavedSubtitleRepository
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 
 /**
  * Subtitles for one finished download: what is saved on the device (these play offline), results

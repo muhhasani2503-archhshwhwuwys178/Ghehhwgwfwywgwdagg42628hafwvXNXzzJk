@@ -1,15 +1,15 @@
-package com.ivor.openstream.di
+package com.ivor.cloudplay.di
 
 import android.content.Context
-import com.ivor.openstream.BuildConfig
-import com.ivor.openstream.data.cache.CacheBudget
-import com.ivor.openstream.data.cache.ForceRefreshInterceptor
-import com.ivor.openstream.data.cache.MetadataCacheHeadersInterceptor
-import com.ivor.openstream.data.cache.StaleIfErrorInterceptor
-import com.ivor.openstream.data.remote.TmdbApi
-import com.ivor.openstream.data.remote.GithubApi
-import com.ivor.openstream.data.settings.AppDns
-import com.ivor.openstream.data.settings.AppSettingsStore
+import com.ivor.cloudplay.BuildConfig
+import com.ivor.cloudplay.data.cache.CacheBudget
+import com.ivor.cloudplay.data.cache.ForceRefreshInterceptor
+import com.ivor.cloudplay.data.cache.MetadataCacheHeadersInterceptor
+import com.ivor.cloudplay.data.cache.StaleIfErrorInterceptor
+import com.ivor.cloudplay.data.remote.TmdbApi
+import com.ivor.cloudplay.data.remote.GithubApi
+import com.ivor.cloudplay.data.settings.AppDns
+import com.ivor.cloudplay.data.settings.AppSettingsStore
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

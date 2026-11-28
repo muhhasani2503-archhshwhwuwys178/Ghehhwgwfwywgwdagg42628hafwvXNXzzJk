@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.downloads
+package com.ivor.cloudplay.data.downloads
 
 import android.content.Context
 import android.content.SharedPreferences

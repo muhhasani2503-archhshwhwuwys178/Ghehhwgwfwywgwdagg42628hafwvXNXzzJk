@@ -1,7 +1,7 @@
-package com.ivor.openstream.presentation.player.components
+package com.ivor.cloudplay.presentation.player.components
 
 import android.content.Intent
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -66,14 +66,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.ivor.openstream.data.local.entity.DownloadEntity
-import com.ivor.openstream.data.remote.model.AnimeDetailsDto
-import com.ivor.openstream.data.remote.model.AnimeDto
-import com.ivor.openstream.data.remote.model.EpisodeDto
-import com.ivor.openstream.domain.model.DownloadStatus
-import com.ivor.openstream.domain.model.WatchProgress
-import com.ivor.openstream.presentation.player.NextEpisodeTarget
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.data.local.entity.DownloadEntity
+import com.ivor.cloudplay.data.remote.model.AnimeDetailsDto
+import com.ivor.cloudplay.data.remote.model.AnimeDto
+import com.ivor.cloudplay.data.remote.model.EpisodeDto
+import com.ivor.cloudplay.domain.model.DownloadStatus
+import com.ivor.cloudplay.domain.model.WatchProgress
+import com.ivor.cloudplay.presentation.player.NextEpisodeTarget
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale

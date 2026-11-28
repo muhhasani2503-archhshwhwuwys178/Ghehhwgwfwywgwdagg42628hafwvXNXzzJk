@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.notifications
+package com.ivor.cloudplay.data.notifications
 
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -45,7 +45,7 @@ class EpisodeCheckReceiver : BroadcastReceiver() {
 class BootReceiver : BroadcastReceiver() {
 
     @Inject
-    lateinit var settings: com.ivor.openstream.data.settings.AppSettingsStore
+    lateinit var settings: com.ivor.cloudplay.data.settings.AppSettingsStore
 
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != Intent.ACTION_BOOT_COMPLETED) return

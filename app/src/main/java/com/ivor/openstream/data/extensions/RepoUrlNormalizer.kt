@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.extensions
+package com.ivor.cloudplay.data.extensions
 
 /**
  * Users paste repository links from wherever they found them. Normalise the common shapes into

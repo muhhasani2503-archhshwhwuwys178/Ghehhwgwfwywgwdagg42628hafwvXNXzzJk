@@ -1,24 +1,24 @@
-package com.ivor.openstream.data.backup
+package com.ivor.cloudplay.data.backup
 
 import androidx.annotation.StringRes
-import com.ivor.openstream.R
-import com.ivor.openstream.data.local.dao.CustomListDao
-import com.ivor.openstream.data.local.dao.HiddenTitleDao
-import com.ivor.openstream.data.local.dao.WatchLaterDao
-import com.ivor.openstream.data.local.dao.WatchProgressDao
-import com.ivor.openstream.data.local.entity.CustomListEntity
-import com.ivor.openstream.data.local.entity.CustomListItemEntity
-import com.ivor.openstream.data.local.entity.HiddenTitleEntity
-import com.ivor.openstream.data.local.entity.WatchLaterEntity
-import com.ivor.openstream.data.local.entity.WatchProgressEntity
-import com.ivor.openstream.data.repository.ProfileRepository
-import com.ivor.openstream.data.settings.AppSettings
-import com.ivor.openstream.data.settings.AppSettingsStore
-import com.ivor.openstream.data.settings.DnsProvider
-import com.ivor.openstream.data.settings.NavBarStyle
-import com.ivor.openstream.data.settings.PipAction
-import com.ivor.openstream.data.settings.SourceSearchMode
-import com.ivor.openstream.data.settings.ThemeMode
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.local.dao.CustomListDao
+import com.ivor.cloudplay.data.local.dao.HiddenTitleDao
+import com.ivor.cloudplay.data.local.dao.WatchLaterDao
+import com.ivor.cloudplay.data.local.dao.WatchProgressDao
+import com.ivor.cloudplay.data.local.entity.CustomListEntity
+import com.ivor.cloudplay.data.local.entity.CustomListItemEntity
+import com.ivor.cloudplay.data.local.entity.HiddenTitleEntity
+import com.ivor.cloudplay.data.local.entity.WatchLaterEntity
+import com.ivor.cloudplay.data.local.entity.WatchProgressEntity
+import com.ivor.cloudplay.data.repository.ProfileRepository
+import com.ivor.cloudplay.data.settings.AppSettings
+import com.ivor.cloudplay.data.settings.AppSettingsStore
+import com.ivor.cloudplay.data.settings.DnsProvider
+import com.ivor.cloudplay.data.settings.NavBarStyle
+import com.ivor.cloudplay.data.settings.PipAction
+import com.ivor.cloudplay.data.settings.SourceSearchMode
+import com.ivor.cloudplay.data.settings.ThemeMode
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -149,7 +149,7 @@ class LibraryBackup @Inject constructor(
     }
 
     companion object {
-        const val APP_ID = "openstream"
+        const val APP_ID = "cloudplay"
         /** 2 added profiles; 1 had a single top-level library. */
         const val VERSION = 2
         const val MIME_TYPE = "application/json"

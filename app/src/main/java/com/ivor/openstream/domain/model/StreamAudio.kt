@@ -1,7 +1,7 @@
-package com.ivor.openstream.domain.model
+package com.ivor.cloudplay.domain.model
 
 import androidx.annotation.StringRes
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 
 enum class StreamAudio(val label: String, @StringRes val labelRes: Int?, val rank: Int) {
     SUB("Sub", R.string.audio_sub, 4),

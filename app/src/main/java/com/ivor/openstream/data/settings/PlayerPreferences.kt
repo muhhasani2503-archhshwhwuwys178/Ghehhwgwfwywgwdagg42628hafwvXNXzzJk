@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.settings
+package com.ivor.cloudplay.data.settings
 
 import android.content.SharedPreferences
 import kotlinx.coroutines.flow.MutableStateFlow

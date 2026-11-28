@@ -1,7 +1,7 @@
-package com.ivor.openstream.presentation.lists
+package com.ivor.cloudplay.presentation.lists
 
 import androidx.compose.foundation.background
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -58,8 +58,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.selection.toggleable
 import coil3.compose.AsyncImage
-import com.ivor.openstream.data.local.dao.CustomListSummary
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.data.local.dao.CustomListSummary
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 
 /** Asks for a list name; used to create and to rename lists. */
 @Composable

@@ -1,11 +1,11 @@
-package com.ivor.openstream.domain.repository
+package com.ivor.cloudplay.domain.repository
 
-import com.ivor.openstream.data.remote.model.AnimeDetailsDto
-import com.ivor.openstream.data.remote.model.AnimeDto
-import com.ivor.openstream.data.remote.model.SeasonDetailsDto
-import com.ivor.openstream.domain.model.AnimeCatalog
-import com.ivor.openstream.domain.model.BrowseGenre
-import com.ivor.openstream.domain.model.StreamingService
+import com.ivor.cloudplay.data.remote.model.AnimeDetailsDto
+import com.ivor.cloudplay.data.remote.model.AnimeDto
+import com.ivor.cloudplay.data.remote.model.SeasonDetailsDto
+import com.ivor.cloudplay.domain.model.AnimeCatalog
+import com.ivor.cloudplay.domain.model.BrowseGenre
+import com.ivor.cloudplay.domain.model.StreamingService
 
 interface AnimeRepository {
     suspend fun getPopularAnime(page: Int): Result<List<AnimeDto>>

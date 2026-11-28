@@ -1,8 +1,8 @@
-package com.ivor.openstream.domain.repository
+package com.ivor.cloudplay.domain.repository
 
-import com.ivor.openstream.domain.model.MediaIdentity
-import com.ivor.openstream.domain.model.ServerResolution
-import com.ivor.openstream.domain.model.VideoServer
+import com.ivor.cloudplay.domain.model.MediaIdentity
+import com.ivor.cloudplay.domain.model.ServerResolution
+import com.ivor.cloudplay.domain.model.VideoServer
 import kotlinx.coroutines.flow.Flow
 
 interface StreamingRepository {

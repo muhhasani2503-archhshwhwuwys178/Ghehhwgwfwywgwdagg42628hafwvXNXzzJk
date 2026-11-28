@@ -1,9 +1,9 @@
-package com.ivor.openstream.data.extensions
+package com.ivor.cloudplay.data.extensions
 
-import com.ivor.openstream.domain.model.ExtensionEngine
-import com.ivor.openstream.domain.model.ExtensionEngineType
-import com.ivor.openstream.domain.model.ExtensionManifest
-import com.ivor.openstream.domain.model.ExtensionStatus
+import com.ivor.cloudplay.domain.model.ExtensionEngine
+import com.ivor.cloudplay.domain.model.ExtensionEngineType
+import com.ivor.cloudplay.domain.model.ExtensionManifest
+import com.ivor.cloudplay.domain.model.ExtensionStatus
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject

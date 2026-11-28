@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.cast
+package com.ivor.cloudplay.data.cast
 
 import android.content.Context
 import com.google.android.gms.cast.CastMediaControlIntent
@@ -7,7 +7,7 @@ import com.google.android.gms.cast.framework.OptionsProvider
 import com.google.android.gms.cast.framework.SessionProvider
 import com.google.android.gms.cast.framework.media.CastMediaOptions
 import com.google.android.gms.cast.framework.media.NotificationOptions
-import com.ivor.openstream.MainActivity
+import com.ivor.cloudplay.MainActivity
 
 /**
  * Read by the Cast framework through the manifest (kept in proguard-rules.pro). Uses Google's

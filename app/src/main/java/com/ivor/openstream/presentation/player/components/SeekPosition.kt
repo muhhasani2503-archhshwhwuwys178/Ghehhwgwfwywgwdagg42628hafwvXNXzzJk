@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.player.components
+package com.ivor.cloudplay.presentation.player.components
 
 import kotlin.math.abs
 

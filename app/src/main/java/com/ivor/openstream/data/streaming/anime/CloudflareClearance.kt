@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.streaming.anime
+package com.ivor.cloudplay.data.streaming.anime
 
 import android.annotation.SuppressLint
 import android.content.Context
@@ -8,7 +8,7 @@ import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import com.ivor.openstream.data.streaming.BROWSER_USER_AGENT
+import com.ivor.cloudplay.data.streaming.BROWSER_USER_AGENT
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine

@@ -1,4 +1,4 @@
-# OpenStream Implementation Plan
+# CloudPlay Implementation Plan
 
 > **Goal:** Build a beautiful, expressive Android anime streaming app using Material 3 Expressive design with Vidking as the streaming backend.
 
@@ -249,9 +249,9 @@ data class WatchHistoryEntity(
 ## File Structure (Proposed)
 
 ```
-app/src/main/java/com/openstream/
+app/src/main/java/com/cloudplay/
 ├── MainActivity.kt
-├── OpenStreamApp.kt
+├── CloudPlayApp.kt
 ├── data/
 │   ├── local/
 │   │   ├── dao/

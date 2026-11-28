@@ -1,10 +1,10 @@
-package com.ivor.openstream.data.repository
+package com.ivor.cloudplay.data.repository
 
-import com.ivor.openstream.data.local.dao.CustomListDao
-import com.ivor.openstream.data.local.dao.CustomListSummary
-import com.ivor.openstream.data.local.entity.CustomListEntity
-import com.ivor.openstream.data.local.entity.CustomListItemEntity
-import com.ivor.openstream.data.settings.AppSettingsStore
+import com.ivor.cloudplay.data.local.dao.CustomListDao
+import com.ivor.cloudplay.data.local.dao.CustomListSummary
+import com.ivor.cloudplay.data.local.entity.CustomListEntity
+import com.ivor.cloudplay.data.local.entity.CustomListItemEntity
+import com.ivor.cloudplay.data.settings.AppSettingsStore
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest

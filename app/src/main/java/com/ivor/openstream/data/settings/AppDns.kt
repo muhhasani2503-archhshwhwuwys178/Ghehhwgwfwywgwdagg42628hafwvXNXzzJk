@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.settings
+package com.ivor.cloudplay.data.settings
 
 import okhttp3.Dns
 import okhttp3.HttpUrl.Companion.toHttpUrl

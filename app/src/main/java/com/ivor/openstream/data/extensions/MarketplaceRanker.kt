@@ -1,8 +1,8 @@
-package com.ivor.openstream.data.extensions
+package com.ivor.cloudplay.data.extensions
 
-import com.ivor.openstream.domain.model.ExtensionStatus
-import com.ivor.openstream.domain.model.MarketplaceExtension
-import com.ivor.openstream.domain.model.MarketplaceSort
+import com.ivor.cloudplay.domain.model.ExtensionStatus
+import com.ivor.cloudplay.domain.model.MarketplaceExtension
+import com.ivor.cloudplay.domain.model.MarketplaceSort
 import kotlin.math.ln
 import kotlin.math.max
 

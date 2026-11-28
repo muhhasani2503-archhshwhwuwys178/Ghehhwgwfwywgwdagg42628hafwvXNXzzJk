@@ -1,7 +1,7 @@
-package com.ivor.openstream.di
+package com.ivor.cloudplay.di
 
-import com.ivor.openstream.data.streaming.StreamingRepositoryImpl
-import com.ivor.openstream.domain.repository.StreamingRepository
+import com.ivor.cloudplay.data.streaming.StreamingRepositoryImpl
+import com.ivor.cloudplay.domain.repository.StreamingRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn

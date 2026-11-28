@@ -1,16 +1,16 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
-package com.ivor.openstream.presentation.player.components
+package com.ivor.cloudplay.presentation.player.components
 
 import androidx.annotation.StringRes
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import com.ivor.openstream.data.settings.CaptionEdge
-import com.ivor.openstream.data.settings.CaptionFont
-import com.ivor.openstream.data.settings.CaptionPlacement
-import com.ivor.openstream.data.settings.CaptionTextColor
+import com.ivor.cloudplay.data.settings.CaptionEdge
+import com.ivor.cloudplay.data.settings.CaptionFont
+import com.ivor.cloudplay.data.settings.CaptionPlacement
+import com.ivor.cloudplay.data.settings.CaptionTextColor
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -63,9 +63,9 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import com.ivor.openstream.data.playback.VolumeBooster
-import com.ivor.openstream.data.settings.VideoShaderCustomization
-import com.ivor.openstream.data.settings.VideoShaderPreset
+import com.ivor.cloudplay.data.playback.VolumeBooster
+import com.ivor.cloudplay.data.settings.VideoShaderCustomization
+import com.ivor.cloudplay.data.settings.VideoShaderPreset
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
@@ -102,18 +102,18 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ivor.openstream.data.settings.CaptionStyleSettings
-import com.ivor.openstream.presentation.player.ServersState
-import com.ivor.openstream.presentation.player.session.SleepTimer
-import com.ivor.openstream.data.remote.model.EpisodeDto
-import com.ivor.openstream.domain.model.WatchProgress
+import com.ivor.cloudplay.data.settings.CaptionStyleSettings
+import com.ivor.cloudplay.presentation.player.ServersState
+import com.ivor.cloudplay.presentation.player.session.SleepTimer
+import com.ivor.cloudplay.data.remote.model.EpisodeDto
+import com.ivor.cloudplay.domain.model.WatchProgress
 import androidx.compose.material.icons.filled.VideoLibrary
 import androidx.compose.material.icons.filled.AutoAwesome
 import io.github.ivorisnoob.smoothmotion.media3.SmoothMotion
 import io.github.ivorisnoob.smoothmotion.media3.describe
-import com.ivor.openstream.presentation.player.sourceSummary
-import com.ivor.openstream.domain.model.VideoServer
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.presentation.player.sourceSummary
+import com.ivor.cloudplay.domain.model.VideoServer
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 import java.util.Locale
 import kotlin.math.roundToInt
 

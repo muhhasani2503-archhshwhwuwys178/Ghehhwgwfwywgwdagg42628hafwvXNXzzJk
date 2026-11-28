@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.playback
+package com.ivor.cloudplay.data.playback
 
 import android.media.MediaCodecList
 import androidx.media3.common.MimeTypes

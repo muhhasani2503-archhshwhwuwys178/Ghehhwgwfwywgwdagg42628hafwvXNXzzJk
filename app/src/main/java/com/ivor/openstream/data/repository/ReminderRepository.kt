@@ -1,10 +1,10 @@
-package com.ivor.openstream.data.repository
+package com.ivor.cloudplay.data.repository
 
-import com.ivor.openstream.data.local.dao.ReminderDao
-import com.ivor.openstream.data.local.dao.TitleRatingDao
-import com.ivor.openstream.data.local.entity.ReminderEntity
-import com.ivor.openstream.data.local.entity.TitleRatingEntity
-import com.ivor.openstream.data.settings.AppSettingsStore
+import com.ivor.cloudplay.data.local.dao.ReminderDao
+import com.ivor.cloudplay.data.local.dao.TitleRatingDao
+import com.ivor.cloudplay.data.local.entity.ReminderEntity
+import com.ivor.cloudplay.data.local.entity.TitleRatingEntity
+import com.ivor.cloudplay.data.settings.AppSettingsStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

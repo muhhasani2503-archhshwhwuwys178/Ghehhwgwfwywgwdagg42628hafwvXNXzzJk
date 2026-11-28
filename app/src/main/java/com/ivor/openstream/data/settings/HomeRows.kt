@@ -1,6 +1,6 @@
-package com.ivor.openstream.data.settings
+package com.ivor.cloudplay.data.settings
 
-import com.ivor.openstream.domain.model.StreamingService
+import com.ivor.cloudplay.domain.model.StreamingService
 
 /**
  * The rows Home can show, by key, in their default order. The user's order and the rows they hid

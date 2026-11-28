@@ -1,10 +1,10 @@
-package com.ivor.openstream.data.subtitles
+package com.ivor.cloudplay.data.subtitles
 
 import android.content.Context
-import com.ivor.openstream.R
-import com.ivor.openstream.data.repository.OpenSubtitlesRepository
-import com.ivor.openstream.data.repository.SubSourceRepository
-import com.ivor.openstream.data.streaming.BROWSER_USER_AGENT
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.repository.OpenSubtitlesRepository
+import com.ivor.cloudplay.data.repository.SubSourceRepository
+import com.ivor.cloudplay.data.streaming.BROWSER_USER_AGENT
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async

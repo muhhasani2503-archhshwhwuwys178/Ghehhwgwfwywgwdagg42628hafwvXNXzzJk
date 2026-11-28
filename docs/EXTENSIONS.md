@@ -1,6 +1,6 @@
 # Extension marketplace
 
-OpenStream no longer hard-codes its sources. Sources are **extensions** published by
+CloudPlay no longer hard-codes its sources. Sources are **extensions** published by
 **repositories**, browsed in an in-app marketplace, and installed per user.
 
 - Screen: `presentation/marketplace/MarketplaceScreen.kt` (Browse / Installed / Repositories)
@@ -24,7 +24,7 @@ Sources: [Stremio manifest format](https://stremio.github.io/stremio-addon-sdk/a
 [Aniyomi/Mihon repository publishing](https://deepwiki.com/yuzono/aniyomi-extensions/7.5-repository-publishing),
 [Stremio community add-on directory](https://stremio-addons.net/addons).
 
-## What OpenStream took from each
+## What CloudPlay took from each
 
 - **From Stremio:** extensions are *declarative data*, not code. A manifest selects an engine that
   already ships in the APK and configures it. A third-party repository therefore cannot execute
@@ -42,9 +42,9 @@ Sources: [Stremio manifest format](https://stremio.github.io/stremio-addon-sdk/a
 ```json
 {
   "manifestVersion": 1,
-  "name": "OpenStream Official",
+  "name": "CloudPlay Official",
   "description": "Sources maintained alongside the app",
-  "website": "https://github.com/Ivorisnoob/OpenStream",
+  "website": "https://github.com/Ivorisnoob/CloudPlay",
   "extensionLists": ["https://example.com/more-extensions.json"],
   "extensions": [
     {
@@ -54,7 +54,7 @@ Sources: [Stremio manifest format](https://stremio.github.io/stremio-addon-sdk/a
       "version": "1.1.0",
       "versionCode": 2,
       "apiVersion": 1,
-      "authors": ["OpenStream"],
+      "authors": ["CloudPlay"],
       "language": "Multi",
       "iconUrl": "https://example.com/yoru.png",
       "tags": ["movies", "series", "fast"],

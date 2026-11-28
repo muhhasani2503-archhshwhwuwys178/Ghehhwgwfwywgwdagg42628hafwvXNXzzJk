@@ -1,10 +1,10 @@
-package com.ivor.openstream.data.local.dao
+package com.ivor.cloudplay.data.local.dao
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
-import com.ivor.openstream.data.local.entity.WatchLaterEntity
+import com.ivor.cloudplay.data.local.entity.WatchLaterEntity
 import kotlinx.coroutines.flow.Flow
 
 /** Every query is scoped to one profile. */

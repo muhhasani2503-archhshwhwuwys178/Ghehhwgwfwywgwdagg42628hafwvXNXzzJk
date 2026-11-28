@@ -1,15 +1,15 @@
-package com.ivor.openstream.presentation.watch_later
+package com.ivor.cloudplay.presentation.watch_later
 
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ivor.openstream.R
-import com.ivor.openstream.data.local.dao.CustomListSummary
-import com.ivor.openstream.data.local.entity.WatchLaterEntity
-import com.ivor.openstream.data.repository.CustomListRepository
-import com.ivor.openstream.domain.model.WatchProgress
-import com.ivor.openstream.domain.repository.WatchLaterRepository
-import com.ivor.openstream.domain.repository.WatchProgressRepository
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.local.dao.CustomListSummary
+import com.ivor.cloudplay.data.local.entity.WatchLaterEntity
+import com.ivor.cloudplay.data.repository.CustomListRepository
+import com.ivor.cloudplay.domain.model.WatchProgress
+import com.ivor.cloudplay.domain.repository.WatchLaterRepository
+import com.ivor.cloudplay.domain.repository.WatchProgressRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

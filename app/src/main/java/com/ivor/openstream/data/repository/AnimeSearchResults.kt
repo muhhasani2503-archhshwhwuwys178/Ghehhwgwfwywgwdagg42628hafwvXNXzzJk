@@ -1,6 +1,6 @@
-package com.ivor.openstream.data.repository
+package com.ivor.cloudplay.data.repository
 
-import com.ivor.openstream.data.remote.model.AnimeDto
+import com.ivor.cloudplay.data.remote.model.AnimeDto
 
 /** Merges TV and movie search results into one list, tagged with their media type and sorted. */
 internal object AnimeSearchResults {

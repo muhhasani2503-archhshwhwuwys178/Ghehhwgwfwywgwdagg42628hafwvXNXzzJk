@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.remote.model
+package com.ivor.cloudplay.data.remote.model
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

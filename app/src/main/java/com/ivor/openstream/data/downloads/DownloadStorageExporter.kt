@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.downloads
+package com.ivor.cloudplay.data.downloads
 
 import android.Manifest
 import android.content.ContentValues
@@ -19,11 +19,11 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.CacheDataSource
-import com.ivor.openstream.R
-import com.ivor.openstream.data.local.entity.DownloadEntity
-import com.ivor.openstream.data.streaming.BROWSER_USER_AGENT
-import com.ivor.openstream.data.streaming.ImagePrefixStrippingDataSource
-import com.ivor.openstream.data.subtitles.SavedSubtitleRepository
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.local.entity.DownloadEntity
+import com.ivor.cloudplay.data.streaming.BROWSER_USER_AGENT
+import com.ivor.cloudplay.data.streaming.ImagePrefixStrippingDataSource
+import com.ivor.cloudplay.data.subtitles.SavedSubtitleRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive

@@ -1,7 +1,7 @@
-package com.ivor.openstream.presentation.components
+package com.ivor.cloudplay.presentation.components
 
 import androidx.compose.foundation.layout.Arrangement
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -42,7 +42,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 
 /** Big page title used by the library tabs (History, Saved, Downloads). */
 @Composable

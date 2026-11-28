@@ -1,10 +1,10 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
-package com.ivor.openstream.presentation.player.components
+package com.ivor.cloudplay.presentation.player.components
 
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -38,12 +38,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.ivor.openstream.domain.model.StreamAudio
-import com.ivor.openstream.domain.model.StreamQuality
-import com.ivor.openstream.domain.model.VideoServer
-import com.ivor.openstream.presentation.player.ServersState
-import com.ivor.openstream.presentation.player.sourceDetails
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.domain.model.StreamAudio
+import com.ivor.cloudplay.domain.model.StreamQuality
+import com.ivor.cloudplay.domain.model.VideoServer
+import com.ivor.cloudplay.presentation.player.ServersState
+import com.ivor.cloudplay.presentation.player.sourceDetails
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 
 /** What the Sources page needs: the live resolution state and what the user can do with it. */
 class SourcesPageActions(

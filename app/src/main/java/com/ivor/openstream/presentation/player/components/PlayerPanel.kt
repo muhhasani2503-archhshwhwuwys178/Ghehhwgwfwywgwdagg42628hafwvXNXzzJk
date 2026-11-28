@@ -1,9 +1,9 @@
 @file:OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 
-package com.ivor.openstream.presentation.player.components
+package com.ivor.cloudplay.presentation.player.components
 
 import androidx.activity.compose.BackHandler
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -64,8 +64,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.ivor.openstream.ui.theme.ExpressiveShapes
-import com.ivor.openstream.presentation.components.ExpressiveMotion
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.presentation.components.ExpressiveMotion
 import kotlinx.coroutines.delay
 
 /**

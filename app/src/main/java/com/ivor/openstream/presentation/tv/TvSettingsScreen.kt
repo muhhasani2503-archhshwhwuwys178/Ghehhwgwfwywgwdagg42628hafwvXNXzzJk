@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.tv
+package com.ivor.cloudplay.presentation.tv
 
 import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
@@ -56,13 +56,13 @@ import androidx.tv.material3.Icon
 import androidx.tv.material3.ListItem
 import androidx.tv.material3.Switch
 import androidx.tv.material3.Text
-import com.ivor.openstream.R
-import com.ivor.openstream.data.settings.AppSettings
-import com.ivor.openstream.data.settings.CacheSize
-import com.ivor.openstream.data.settings.DnsProvider
-import com.ivor.openstream.data.subtitles.SavedSubtitleRepository
-import com.ivor.openstream.presentation.profiles.ProfilesViewModel
-import com.ivor.openstream.presentation.settings.SettingsViewModel
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.settings.AppSettings
+import com.ivor.cloudplay.data.settings.CacheSize
+import com.ivor.cloudplay.data.settings.DnsProvider
+import com.ivor.cloudplay.data.subtitles.SavedSubtitleRepository
+import com.ivor.cloudplay.presentation.profiles.ProfilesViewModel
+import com.ivor.cloudplay.presentation.settings.SettingsViewModel
 
 private enum class SettingsCategory(@StringRes val label: Int, val icon: ImageVector) {
     PLAYBACK(R.string.st_playback, Icons.Default.PlayCircle),

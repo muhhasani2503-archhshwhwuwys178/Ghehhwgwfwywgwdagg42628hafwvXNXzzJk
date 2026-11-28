@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.subtitles
+package com.ivor.cloudplay.data.subtitles
 
 import android.util.Log
 

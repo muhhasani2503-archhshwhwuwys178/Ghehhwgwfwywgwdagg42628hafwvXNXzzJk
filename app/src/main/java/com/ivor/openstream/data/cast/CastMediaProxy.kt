@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.cast
+package com.ivor.cloudplay.data.cast
 
 import android.content.Context
 import android.content.SharedPreferences
@@ -16,14 +16,14 @@ import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.cache.Cache
 import androidx.media3.datasource.cache.CacheDataSource
 import androidx.media3.datasource.cache.ContentMetadata
-import com.ivor.openstream.R
-import com.ivor.openstream.data.streaming.BROWSER_USER_AGENT
-import com.ivor.openstream.data.streaming.ImagePrefixStrippingDataSource
-import com.ivor.openstream.data.subtitles.SubtitleFetcher
-import com.ivor.openstream.data.subtitles.isSubtitleAd
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.streaming.BROWSER_USER_AGENT
+import com.ivor.cloudplay.data.streaming.ImagePrefixStrippingDataSource
+import com.ivor.cloudplay.data.subtitles.SubtitleFetcher
+import com.ivor.cloudplay.data.subtitles.isSubtitleAd
 import kotlinx.coroutines.runBlocking
-import com.ivor.openstream.data.subtitles.parseSubtitles
-import com.ivor.openstream.data.subtitles.toWebVtt
+import com.ivor.cloudplay.data.subtitles.parseSubtitles
+import com.ivor.cloudplay.data.subtitles.toWebVtt
 import dagger.hilt.android.qualifiers.ApplicationContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import java.io.BufferedInputStream

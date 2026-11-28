@@ -1,6 +1,6 @@
 # Plan: Multi-Provider Streaming Architecture ("Option 1")
 
-**Status:** Proposed · **Author:** Agent-assisted planning session · **Target:** OpenStream Android app
+**Status:** Proposed · **Author:** Agent-assisted planning session · **Target:** CloudPlay Android app
 
 ---
 
@@ -120,7 +120,7 @@ Key decisions:
 - **D5 — Keep TMDB as the spine.** Discovery/details/history stay exactly as they
   are. Only playback resolution gains the mapping step.
 
-New packages (all under `com.ivor.openstream`):
+New packages (all under `com.ivor.cloudplay`):
 
 ```
 domain/repository/StreamingRepository.kt
@@ -448,7 +448,7 @@ is why it stays optional-but-cheap.
 
 ## 9. Server-picker UX design (Material 3 Expressive)
 
-The picker is the user-visible payoff; it must feel native to OpenStream, not like
+The picker is the user-visible payoff; it must feel native to CloudPlay, not like
 a debug menu.
 
 **Trigger:** a server chip in the player controls bar

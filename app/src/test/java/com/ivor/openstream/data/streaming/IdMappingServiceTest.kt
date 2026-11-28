@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.streaming
+package com.ivor.cloudplay.data.streaming
 
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue

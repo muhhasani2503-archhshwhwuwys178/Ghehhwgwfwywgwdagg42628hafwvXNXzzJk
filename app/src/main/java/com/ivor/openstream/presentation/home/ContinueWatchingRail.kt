@@ -1,8 +1,8 @@
-package com.ivor.openstream.presentation.home
+package com.ivor.cloudplay.presentation.home
 
-import com.ivor.openstream.ui.theme.onScrim
-import com.ivor.openstream.presentation.components.byWidth
-import com.ivor.openstream.R
+import com.ivor.cloudplay.ui.theme.onScrim
+import com.ivor.cloudplay.presentation.components.byWidth
+import com.ivor.cloudplay.R
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -46,8 +46,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.ivor.openstream.domain.model.WatchProgress
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.domain.model.WatchProgress
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 
 @Composable
 fun ContinueWatchingRail(

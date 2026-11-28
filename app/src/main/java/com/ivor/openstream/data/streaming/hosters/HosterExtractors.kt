@@ -1,10 +1,10 @@
-package com.ivor.openstream.data.streaming.hosters
+package com.ivor.cloudplay.data.streaming.hosters
 
 import android.util.Base64
 import android.util.Log
-import com.ivor.openstream.data.streaming.BROWSER_USER_AGENT
-import com.ivor.openstream.data.streaming.anime.PackerUnpacker
-import com.ivor.openstream.domain.model.StreamQuality
+import com.ivor.cloudplay.data.streaming.BROWSER_USER_AGENT
+import com.ivor.cloudplay.data.streaming.anime.PackerUnpacker
+import com.ivor.cloudplay.domain.model.StreamQuality
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json

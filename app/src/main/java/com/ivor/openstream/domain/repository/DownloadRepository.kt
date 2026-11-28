@@ -1,8 +1,8 @@
-package com.ivor.openstream.domain.repository
+package com.ivor.cloudplay.domain.repository
 
-import com.ivor.openstream.data.local.entity.DownloadEntity
-import com.ivor.openstream.domain.model.DownloadTarget
-import com.ivor.openstream.domain.model.VideoServer
+import com.ivor.cloudplay.data.local.entity.DownloadEntity
+import com.ivor.cloudplay.domain.model.DownloadTarget
+import com.ivor.cloudplay.domain.model.VideoServer
 import kotlinx.coroutines.flow.Flow
 
 /** The source a queued download should use when it can: a provider, at the closest quality. */

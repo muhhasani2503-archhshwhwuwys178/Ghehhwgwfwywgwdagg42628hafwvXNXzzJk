@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.components
+package com.ivor.cloudplay.presentation.components
 
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -20,7 +20,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 
 /**
  * A slow highlight sweeping across placeholder shapes, so loading reads as "content is coming"

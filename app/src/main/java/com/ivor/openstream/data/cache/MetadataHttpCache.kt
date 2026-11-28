@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.cache
+package com.ivor.cloudplay.data.cache
 
 import okhttp3.CacheControl
 import okhttp3.HttpUrl

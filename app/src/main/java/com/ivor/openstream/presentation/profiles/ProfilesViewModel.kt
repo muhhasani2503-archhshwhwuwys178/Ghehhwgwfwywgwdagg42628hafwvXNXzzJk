@@ -1,13 +1,13 @@
-package com.ivor.openstream.presentation.profiles
+package com.ivor.cloudplay.presentation.profiles
 
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.ivor.openstream.R
-import com.ivor.openstream.data.repository.ProfileRepository
-import com.ivor.openstream.data.settings.AppSettingsStore
-import com.ivor.openstream.domain.model.Profile
-import com.ivor.openstream.presentation.player.session.PlaybackSession
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.repository.ProfileRepository
+import com.ivor.cloudplay.data.settings.AppSettingsStore
+import com.ivor.cloudplay.domain.model.Profile
+import com.ivor.cloudplay.presentation.player.session.PlaybackSession
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableSharedFlow

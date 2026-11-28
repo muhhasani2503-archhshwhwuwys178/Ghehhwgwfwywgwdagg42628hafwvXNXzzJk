@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.streaming
+package com.ivor.cloudplay.data.streaming
 
 import android.net.Uri
 import androidx.media3.common.util.UnstableApi

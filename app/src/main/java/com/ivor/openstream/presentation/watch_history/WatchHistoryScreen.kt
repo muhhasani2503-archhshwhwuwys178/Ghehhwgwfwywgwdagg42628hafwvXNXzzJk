@@ -1,8 +1,8 @@
-package com.ivor.openstream.presentation.watch_history
+package com.ivor.cloudplay.presentation.watch_history
 
-import com.ivor.openstream.ui.theme.onScrim
-import com.ivor.openstream.presentation.components.isCompactWidth
-import com.ivor.openstream.R
+import com.ivor.cloudplay.ui.theme.onScrim
+import com.ivor.cloudplay.presentation.components.isCompactWidth
+import com.ivor.cloudplay.R
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.size
@@ -14,8 +14,8 @@ import androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import com.ivor.openstream.presentation.components.bottomContentPadding
-import com.ivor.openstream.presentation.components.CenteredListBox
+import com.ivor.cloudplay.presentation.components.bottomContentPadding
+import com.ivor.cloudplay.presentation.components.CenteredListBox
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -72,12 +72,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
-import com.ivor.openstream.domain.model.WatchProgress
-import com.ivor.openstream.presentation.components.ChoiceChips
-import com.ivor.openstream.presentation.components.LibraryEmptyState
-import com.ivor.openstream.presentation.components.LibraryHeader
-import com.ivor.openstream.presentation.components.LocalSearchField
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.domain.model.WatchProgress
+import com.ivor.cloudplay.presentation.components.ChoiceChips
+import com.ivor.cloudplay.presentation.components.LibraryEmptyState
+import com.ivor.cloudplay.presentation.components.LibraryHeader
+import com.ivor.cloudplay.presentation.components.LocalSearchField
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 import kotlinx.coroutines.launch
 import java.text.DateFormat
 import java.util.Date

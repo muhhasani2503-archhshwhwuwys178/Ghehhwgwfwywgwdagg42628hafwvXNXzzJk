@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.subtitles
+package com.ivor.cloudplay.data.subtitles
 
 import org.junit.Assert.assertEquals
 import org.junit.Test

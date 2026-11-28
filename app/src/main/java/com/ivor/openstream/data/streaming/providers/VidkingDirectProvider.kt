@@ -1,8 +1,8 @@
-package com.ivor.openstream.data.streaming.providers
+package com.ivor.cloudplay.data.streaming.providers
 
-import com.ivor.openstream.data.streaming.StreamProvider
-import com.ivor.openstream.domain.model.MediaIdentity
-import com.ivor.openstream.domain.model.VideoServer
+import com.ivor.cloudplay.data.streaming.StreamProvider
+import com.ivor.cloudplay.domain.model.MediaIdentity
+import com.ivor.cloudplay.domain.model.VideoServer
 
 class VidkingDirectProvider(
     private val api: VidkingDirectApi,

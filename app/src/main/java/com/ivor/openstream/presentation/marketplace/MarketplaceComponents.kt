@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.marketplace
+package com.ivor.cloudplay.presentation.marketplace
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.border
@@ -7,7 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 
 import androidx.compose.animation.AnimatedVisibility
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
@@ -59,10 +59,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.ivor.openstream.domain.model.ExtensionRepo
-import com.ivor.openstream.domain.model.ExtensionStatus
-import com.ivor.openstream.domain.model.MarketplaceExtension
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.domain.model.ExtensionRepo
+import com.ivor.cloudplay.domain.model.ExtensionStatus
+import com.ivor.cloudplay.domain.model.MarketplaceExtension
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 

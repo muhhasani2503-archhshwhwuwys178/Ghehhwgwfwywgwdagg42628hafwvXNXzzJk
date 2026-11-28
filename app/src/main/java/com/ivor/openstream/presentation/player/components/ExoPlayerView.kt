@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.player.components
+package com.ivor.cloudplay.presentation.player.components
 
 import android.app.Activity
 import androidx.compose.foundation.shape.CircleShape
@@ -6,10 +6,10 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.animation.core.animateDpAsState
-import com.ivor.openstream.presentation.player.session.SleepTimer
-import com.ivor.openstream.domain.model.SkipSegment
-import com.ivor.openstream.data.remote.model.EpisodeDto
-import com.ivor.openstream.domain.model.WatchProgress
+import com.ivor.cloudplay.presentation.player.session.SleepTimer
+import com.ivor.cloudplay.domain.model.SkipSegment
+import com.ivor.cloudplay.data.remote.model.EpisodeDto
+import com.ivor.cloudplay.domain.model.WatchProgress
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.width
@@ -20,13 +20,13 @@ import android.util.Log
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.FrameLayout
-import com.ivor.openstream.data.remote.model.SubtitleDto
-import com.ivor.openstream.data.repository.OpenSubtitlesRepository
-import com.ivor.openstream.data.settings.CaptionStyleSettings
-import com.ivor.openstream.presentation.player.ServersState
+import com.ivor.cloudplay.data.remote.model.SubtitleDto
+import com.ivor.cloudplay.data.repository.OpenSubtitlesRepository
+import com.ivor.cloudplay.data.settings.CaptionStyleSettings
+import com.ivor.cloudplay.presentation.player.ServersState
 import androidx.annotation.OptIn
 import androidx.annotation.StringRes
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -36,7 +36,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
-import com.ivor.openstream.data.settings.CaptionPlacement
+import com.ivor.cloudplay.data.settings.CaptionPlacement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -59,7 +59,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clipToBounds
-import com.ivor.openstream.presentation.components.ExpressiveMotion
+import com.ivor.cloudplay.presentation.components.ExpressiveMotion
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -147,9 +147,9 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import com.ivor.openstream.data.settings.VideoGestureCustomization
-import com.ivor.openstream.data.settings.VideoShaderCustomization
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.data.settings.VideoGestureCustomization
+import com.ivor.cloudplay.data.settings.VideoShaderCustomization
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -166,13 +166,13 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.rememberCoroutineScope
-import com.ivor.openstream.data.streaming.BROWSER_USER_AGENT
-import com.ivor.openstream.domain.model.forDuration
-import com.ivor.openstream.data.subtitles.SavedSubtitleRepository
-import com.ivor.openstream.data.subtitles.SubtitleCue
-import com.ivor.openstream.data.repository.SubSourceRepository
-import com.ivor.openstream.data.subtitles.isSubtitleAd
-import com.ivor.openstream.data.subtitles.parseSubtitles
+import com.ivor.cloudplay.data.streaming.BROWSER_USER_AGENT
+import com.ivor.cloudplay.domain.model.forDuration
+import com.ivor.cloudplay.data.subtitles.SavedSubtitleRepository
+import com.ivor.cloudplay.data.subtitles.SubtitleCue
+import com.ivor.cloudplay.data.repository.SubSourceRepository
+import com.ivor.cloudplay.data.subtitles.isSubtitleAd
+import com.ivor.cloudplay.data.subtitles.parseSubtitles
 
 @OptIn(UnstableApi::class)
 @kotlin.OptIn(ExperimentalMaterial3ExpressiveApi::class)

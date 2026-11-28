@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.player
+package com.ivor.cloudplay.presentation.player
 
 import android.app.PendingIntent
 import android.app.PictureInPictureParams
@@ -23,11 +23,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.app.PictureInPictureModeChangedInfo
 import androidx.core.content.ContextCompat
 import androidx.core.util.Consumer
-import com.ivor.openstream.R
-import com.ivor.openstream.data.settings.PipAction
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.settings.PipAction
 
-private const val ACTION_TOGGLE_PLAYBACK = "com.ivor.openstream.action.PIP_TOGGLE_PLAYBACK"
-private const val ACTION_PIP_BUTTON = "com.ivor.openstream.action.PIP_BUTTON"
+private const val ACTION_TOGGLE_PLAYBACK = "com.ivor.cloudplay.action.PIP_TOGGLE_PLAYBACK"
+private const val ACTION_PIP_BUTTON = "com.ivor.cloudplay.action.PIP_BUTTON"
 private const val EXTRA_PIP_BUTTON = "button"
 private val VIDEO_ASPECT_RATIO = Rational(16, 9)
 

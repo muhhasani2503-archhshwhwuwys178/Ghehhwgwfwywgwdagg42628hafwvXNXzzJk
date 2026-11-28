@@ -1,4 +1,4 @@
-package com.ivor.openstream
+package com.ivor.cloudplay
 
 import android.app.Application
 import android.content.Context
@@ -7,15 +7,15 @@ import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import coil3.disk.DiskCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
-import com.ivor.openstream.data.cache.CacheBudget
-import com.ivor.openstream.data.diagnostics.Diagnostics
-import com.ivor.openstream.data.downloads.SmartDownloads
-import com.ivor.openstream.data.downloads.WatchedDownloadCleaner
-import com.ivor.openstream.data.notifications.EpisodeAlarm
-import com.ivor.openstream.data.settings.AppDns
-import com.ivor.openstream.data.settings.AppLocale
-import com.ivor.openstream.data.settings.AppSettingsStore
-import com.ivor.openstream.data.settings.CacheSize
+import com.ivor.cloudplay.data.cache.CacheBudget
+import com.ivor.cloudplay.data.diagnostics.Diagnostics
+import com.ivor.cloudplay.data.downloads.SmartDownloads
+import com.ivor.cloudplay.data.downloads.WatchedDownloadCleaner
+import com.ivor.cloudplay.data.notifications.EpisodeAlarm
+import com.ivor.cloudplay.data.settings.AppDns
+import com.ivor.cloudplay.data.settings.AppLocale
+import com.ivor.cloudplay.data.settings.AppSettingsStore
+import com.ivor.cloudplay.data.settings.CacheSize
 import dagger.hilt.android.HiltAndroidApp
 import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
@@ -23,7 +23,7 @@ import java.io.File
 import javax.inject.Inject
 
 @HiltAndroidApp
-class OpenStreamApp : Application(), SingletonImageLoader.Factory {
+class CloudPlayApp : Application(), SingletonImageLoader.Factory {
 
     @Inject
     lateinit var appDns: AppDns

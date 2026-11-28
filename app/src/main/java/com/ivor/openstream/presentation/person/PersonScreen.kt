@@ -1,11 +1,11 @@
-package com.ivor.openstream.presentation.person
+package com.ivor.cloudplay.presentation.person
 
-import com.ivor.openstream.presentation.components.bottomContentPadding
-import com.ivor.openstream.presentation.components.isCompactWidth
-import com.ivor.openstream.R
+import com.ivor.cloudplay.presentation.components.bottomContentPadding
+import com.ivor.cloudplay.presentation.components.isCompactWidth
+import com.ivor.cloudplay.R
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
-import com.ivor.openstream.presentation.components.byWidth
+import com.ivor.cloudplay.presentation.components.byWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -50,10 +50,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
-import com.ivor.openstream.data.remote.model.AnimeDto
-import com.ivor.openstream.data.remote.model.PersonDto
-import com.ivor.openstream.presentation.components.ExpressiveBackButton
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.data.remote.model.AnimeDto
+import com.ivor.cloudplay.data.remote.model.PersonDto
+import com.ivor.cloudplay.presentation.components.ExpressiveBackButton
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

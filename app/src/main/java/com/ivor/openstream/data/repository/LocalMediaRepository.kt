@@ -1,12 +1,12 @@
-package com.ivor.openstream.data.repository
+package com.ivor.cloudplay.data.repository
 
 import android.content.Context
 import android.content.Intent
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
-import com.ivor.openstream.data.local.dao.LocalMediaDao
-import com.ivor.openstream.data.local.entity.LocalMediaEntity
+import com.ivor.cloudplay.data.local.dao.LocalMediaDao
+import com.ivor.cloudplay.data.local.entity.LocalMediaEntity
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow

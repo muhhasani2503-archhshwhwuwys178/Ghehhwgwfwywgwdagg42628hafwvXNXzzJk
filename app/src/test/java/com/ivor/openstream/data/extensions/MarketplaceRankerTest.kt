@@ -1,12 +1,12 @@
-package com.ivor.openstream.data.extensions
+package com.ivor.cloudplay.data.extensions
 
-import com.ivor.openstream.domain.model.ExtensionEngine
-import com.ivor.openstream.domain.model.ExtensionEngineType
-import com.ivor.openstream.domain.model.ExtensionManifest
-import com.ivor.openstream.domain.model.ExtensionStatus
-import com.ivor.openstream.domain.model.ExtensionUsage
-import com.ivor.openstream.domain.model.MarketplaceExtension
-import com.ivor.openstream.domain.model.MarketplaceSort
+import com.ivor.cloudplay.domain.model.ExtensionEngine
+import com.ivor.cloudplay.domain.model.ExtensionEngineType
+import com.ivor.cloudplay.domain.model.ExtensionManifest
+import com.ivor.cloudplay.domain.model.ExtensionStatus
+import com.ivor.cloudplay.domain.model.ExtensionUsage
+import com.ivor.cloudplay.domain.model.MarketplaceExtension
+import com.ivor.cloudplay.domain.model.MarketplaceSort
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull

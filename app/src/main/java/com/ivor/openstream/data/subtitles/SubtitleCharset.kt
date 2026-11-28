@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.subtitles
+package com.ivor.cloudplay.data.subtitles
 
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException

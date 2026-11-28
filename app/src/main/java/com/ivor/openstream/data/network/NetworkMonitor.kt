@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.network
+package com.ivor.cloudplay.data.network
 
 import android.content.Context
 import android.net.ConnectivityManager

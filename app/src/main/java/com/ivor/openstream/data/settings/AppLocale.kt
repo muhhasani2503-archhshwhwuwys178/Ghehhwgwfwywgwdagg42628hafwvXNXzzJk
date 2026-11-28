@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.settings
+package com.ivor.cloudplay.data.settings
 
 import android.app.Activity
 import android.content.Context

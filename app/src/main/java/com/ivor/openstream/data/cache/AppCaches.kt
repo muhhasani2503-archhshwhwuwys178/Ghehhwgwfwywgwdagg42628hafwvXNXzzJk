@@ -1,17 +1,17 @@
-package com.ivor.openstream.data.cache
+package com.ivor.cloudplay.data.cache
 
 import android.content.Context
 import coil3.SingletonImageLoader
-import com.ivor.openstream.domain.repository.AnimeRepository
-import com.ivor.openstream.domain.repository.StreamingRepository
+import com.ivor.cloudplay.domain.repository.AnimeRepository
+import com.ivor.cloudplay.domain.repository.StreamingRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Cache
-import com.ivor.openstream.data.streaming.IdMappingService
+import com.ivor.cloudplay.data.streaming.IdMappingService
 import javax.inject.Inject
 import androidx.media3.common.util.UnstableApi
-import com.ivor.openstream.di.PlaybackBuffer
+import com.ivor.cloudplay.di.PlaybackBuffer
 import javax.inject.Singleton
 
 /**

@@ -1,9 +1,9 @@
-package com.ivor.openstream.data.streaming
+package com.ivor.cloudplay.data.streaming
 
-import com.ivor.openstream.data.local.dao.IdMappingDao
-import com.ivor.openstream.data.local.entity.IdMappingEntity
-import com.ivor.openstream.data.remote.TmdbApi
-import com.ivor.openstream.domain.model.MediaIdentity
+import com.ivor.cloudplay.data.local.dao.IdMappingDao
+import com.ivor.cloudplay.data.local.entity.IdMappingEntity
+import com.ivor.cloudplay.data.remote.TmdbApi
+import com.ivor.cloudplay.domain.model.MediaIdentity
 import javax.inject.Inject
 import javax.inject.Singleton
 

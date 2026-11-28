@@ -1,4 +1,4 @@
-package com.ivor.openstream.domain.model
+package com.ivor.cloudplay.domain.model
 
 /**
  * Subscription services that get a "Popular on ..." row on Home.

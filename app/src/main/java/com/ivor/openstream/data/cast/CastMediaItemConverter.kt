@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.cast
+package com.ivor.cloudplay.data.cast
 
 import android.content.Context
 import android.net.Uri
@@ -7,7 +7,7 @@ import androidx.media3.cast.MediaItemConverter
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import com.google.android.gms.cast.MediaInfo
 import com.google.android.gms.cast.MediaQueueItem
 import com.google.android.gms.cast.MediaTrack
@@ -147,9 +147,9 @@ class CastMediaItemConverter(private val context: Context) : MediaItemConverter 
 
     companion object {
         /** Extras key: true for a TV episode (the receiver shows the series title). */
-        const val EXTRA_IS_EPISODE = "openstream.is_episode"
+        const val EXTRA_IS_EPISODE = "cloudplay.is_episode"
         /** Extras key: `fmp4` or `mpeg2_ts` for HLS streams, when known. */
-        const val EXTRA_HLS_VIDEO_FORMAT = "openstream.hls_video_format"
+        const val EXTRA_HLS_VIDEO_FORMAT = "cloudplay.hls_video_format"
 
         private const val KEY_MEDIA_ID = "mediaId"
         private const val KEY_URI = "uri"

@@ -1,8 +1,8 @@
-package com.ivor.openstream.presentation.player.components
+package com.ivor.cloudplay.presentation.player.components
 
-import com.ivor.openstream.ui.theme.onScrim
+import com.ivor.cloudplay.ui.theme.onScrim
 import androidx.compose.animation.AnimatedContent
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -82,14 +82,14 @@ import androidx.media3.common.Player
 import androidx.mediarouter.media.MediaRouteSelector
 import androidx.mediarouter.media.MediaRouter
 import coil3.compose.AsyncImage
-import com.ivor.openstream.presentation.components.ExpressiveBackButton
-import com.ivor.openstream.presentation.player.session.CastAudioOption
-import com.ivor.openstream.presentation.player.session.CastError
-import com.ivor.openstream.presentation.player.session.CastStatus
-import com.ivor.openstream.presentation.player.session.CastStreamOptions
-import com.ivor.openstream.presentation.player.session.CastSubtitleOption
-import com.ivor.openstream.presentation.player.session.CastSubtitles
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.presentation.components.ExpressiveBackButton
+import com.ivor.cloudplay.presentation.player.session.CastAudioOption
+import com.ivor.cloudplay.presentation.player.session.CastError
+import com.ivor.cloudplay.presentation.player.session.CastStatus
+import com.ivor.cloudplay.presentation.player.session.CastStreamOptions
+import com.ivor.cloudplay.presentation.player.session.CastSubtitleOption
+import com.ivor.cloudplay.presentation.player.session.CastSubtitles
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 import kotlinx.coroutines.delay
 
 /**

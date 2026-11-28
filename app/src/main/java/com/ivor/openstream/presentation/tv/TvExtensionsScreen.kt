@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.tv
+package com.ivor.cloudplay.presentation.tv
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -64,13 +64,13 @@ import androidx.tv.material3.ListItem
 import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.Switch
 import androidx.tv.material3.Text
-import com.ivor.openstream.R
-import com.ivor.openstream.data.settings.SourceSearchMode
-import com.ivor.openstream.domain.model.ExtensionRepo
-import com.ivor.openstream.domain.model.MarketplaceExtension
-import com.ivor.openstream.presentation.marketplace.MarketplaceViewModel
-import com.ivor.openstream.presentation.marketplace.extensionRepoLabel
-import com.ivor.openstream.presentation.marketplace.extensionSubtitle
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.settings.SourceSearchMode
+import com.ivor.cloudplay.domain.model.ExtensionRepo
+import com.ivor.cloudplay.domain.model.MarketplaceExtension
+import com.ivor.cloudplay.presentation.marketplace.MarketplaceViewModel
+import com.ivor.cloudplay.presentation.marketplace.extensionRepoLabel
+import com.ivor.cloudplay.presentation.marketplace.extensionSubtitle
 
 /**
  * Sources as a list and a detail pane. The list on the left switches between what is installed

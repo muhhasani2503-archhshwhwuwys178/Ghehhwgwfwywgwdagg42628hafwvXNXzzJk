@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.tv
+package com.ivor.cloudplay.presentation.tv
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
@@ -53,12 +53,12 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.Icon
 import androidx.tv.material3.OutlinedButton
-import com.ivor.openstream.R
-import com.ivor.openstream.data.remote.model.AnimeDto
-import com.ivor.openstream.domain.model.WatchProgress
-import com.ivor.openstream.presentation.home.HomeRail
-import com.ivor.openstream.presentation.home.HomeUiState
-import com.ivor.openstream.presentation.home.HomeViewModel
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.remote.model.AnimeDto
+import com.ivor.cloudplay.domain.model.WatchProgress
+import com.ivor.cloudplay.presentation.home.HomeRail
+import com.ivor.cloudplay.presentation.home.HomeUiState
+import com.ivor.cloudplay.presentation.home.HomeViewModel
 import kotlinx.coroutines.flow.debounce
 
 /** What the info panel above the rows describes: the featured title, or the card in focus. */

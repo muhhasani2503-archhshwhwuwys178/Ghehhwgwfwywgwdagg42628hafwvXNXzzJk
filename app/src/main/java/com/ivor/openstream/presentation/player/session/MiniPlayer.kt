@@ -1,6 +1,6 @@
-package com.ivor.openstream.presentation.player.session
+package com.ivor.cloudplay.presentation.player.session
 
-import com.ivor.openstream.ui.theme.onScrim
+import com.ivor.cloudplay.ui.theme.onScrim
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.ui.geometry.Offset
@@ -13,7 +13,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import com.ivor.openstream.presentation.components.ExpressiveMotion
+import com.ivor.cloudplay.presentation.components.ExpressiveMotion
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.graphics.graphicsLayer
@@ -76,11 +76,11 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.util.UnstableApi
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import androidx.media3.ui.PlayerView
 import io.github.ivorisnoob.smoothmotion.ui.bindSmoothMotion
 import io.github.ivorisnoob.smoothmotion.ui.unbindSmoothMotion
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import javax.inject.Inject

@@ -1,6 +1,6 @@
-package com.ivor.openstream.presentation.update
+package com.ivor.cloudplay.presentation.update
 
-import com.ivor.openstream.presentation.components.CenteredListBox
+import com.ivor.cloudplay.presentation.components.CenteredListBox
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -61,15 +61,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.ivor.openstream.R
-import com.ivor.openstream.data.remote.GithubReleaseDto
-import com.ivor.openstream.presentation.components.ExpressiveBackButton
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.remote.GithubReleaseDto
+import com.ivor.cloudplay.presentation.components.ExpressiveBackButton
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-private const val REPO_URL = "https://github.com/Ivorisnoob/OpenStream"
+private const val REPO_URL = "https://github.com/Ivorisnoob/CloudPlay"
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

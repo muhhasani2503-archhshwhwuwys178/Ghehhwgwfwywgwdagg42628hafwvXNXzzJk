@@ -1,8 +1,8 @@
-package com.ivor.openstream.data.repository
+package com.ivor.cloudplay.data.repository
 
-import com.ivor.openstream.data.remote.model.SubtitleDto
-import com.ivor.openstream.domain.model.MediaIdentity
-import com.ivor.openstream.domain.repository.SubtitleRepository
+import com.ivor.cloudplay.data.remote.model.SubtitleDto
+import com.ivor.cloudplay.domain.model.MediaIdentity
+import com.ivor.cloudplay.domain.repository.SubtitleRepository
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import javax.inject.Inject

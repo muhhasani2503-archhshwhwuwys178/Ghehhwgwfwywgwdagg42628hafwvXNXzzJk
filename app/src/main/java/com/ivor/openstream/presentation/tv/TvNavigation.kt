@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.tv
+package com.ivor.cloudplay.presentation.tv
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,7 +35,7 @@ import androidx.tv.material3.ModalNavigationDrawer
 import androidx.tv.material3.NavigationDrawerItem
 import androidx.tv.material3.Text
 import androidx.tv.material3.rememberDrawerState
-import com.ivor.openstream.presentation.player.PlayerScreen
+import com.ivor.cloudplay.presentation.player.PlayerScreen
 
 private object TvRoutes {
     const val DETAILS = "tv_details/{mediaType}/{animeId}"

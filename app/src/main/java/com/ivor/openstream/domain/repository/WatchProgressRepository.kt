@@ -1,6 +1,6 @@
-package com.ivor.openstream.domain.repository
+package com.ivor.cloudplay.domain.repository
 
-import com.ivor.openstream.domain.model.WatchProgress
+import com.ivor.cloudplay.domain.model.WatchProgress
 import kotlinx.coroutines.flow.Flow
 
 interface WatchProgressRepository {

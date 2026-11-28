@@ -1,5 +1,5 @@
-package com.ivor.openstream.presentation.player.components
-import com.ivor.openstream.ui.theme.onScrim
+package com.ivor.cloudplay.presentation.player.components
+import com.ivor.cloudplay.ui.theme.onScrim
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -7,7 +7,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.scale
 
 import androidx.compose.animation.AnimatedContent
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -114,9 +114,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import com.ivor.openstream.presentation.components.ExpressiveBackButton
-import com.ivor.openstream.presentation.components.ExpressiveMotion
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.presentation.components.ExpressiveBackButton
+import com.ivor.cloudplay.presentation.components.ExpressiveMotion
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 import java.util.Locale
 
 /** Sizing for the two layouts: the compact inline player and the immersive fullscreen one. */

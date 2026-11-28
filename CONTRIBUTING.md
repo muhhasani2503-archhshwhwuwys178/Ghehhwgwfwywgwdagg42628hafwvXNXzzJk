@@ -1,6 +1,6 @@
-# Contributing to OpenStream
+# Contributing to CloudPlay
 
-Thank you for considering contributing to OpenStream. This document outlines the process and guidelines for contributing to the project.
+Thank you for considering contributing to CloudPlay. This document outlines the process and guidelines for contributing to the project.
 
 ## Code of Conduct
 
@@ -224,4 +224,4 @@ Contributors will be recognized in release notes and the project README. Signifi
 
 ---
 
-Thank you for contributing to OpenStream!
+Thank you for contributing to CloudPlay!

@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.tv
+package com.ivor.cloudplay.presentation.tv
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -61,12 +61,12 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.Icon
 import androidx.tv.material3.OutlinedButton
-import com.ivor.openstream.R
-import com.ivor.openstream.data.remote.model.AnimeDetailsDto
-import com.ivor.openstream.data.remote.model.EpisodeDto
-import com.ivor.openstream.domain.model.WatchProgress
-import com.ivor.openstream.presentation.details.DetailsUiState
-import com.ivor.openstream.presentation.details.DetailsViewModel
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.remote.model.AnimeDetailsDto
+import com.ivor.cloudplay.data.remote.model.EpisodeDto
+import com.ivor.cloudplay.domain.model.WatchProgress
+import com.ivor.cloudplay.presentation.details.DetailsUiState
+import com.ivor.cloudplay.presentation.details.DetailsViewModel
 
 /**
  * TV Details: the backdrop fills the screen, the title, facts, overview and actions sit on its

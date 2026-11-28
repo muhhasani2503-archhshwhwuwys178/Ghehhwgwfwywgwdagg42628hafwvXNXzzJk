@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.tv
+package com.ivor.cloudplay.presentation.tv
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -57,10 +57,10 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Icon
 import androidx.tv.material3.Surface
-import com.ivor.openstream.R
-import com.ivor.openstream.data.remote.model.AnimeDto
-import com.ivor.openstream.domain.model.BrowseGenre
-import com.ivor.openstream.presentation.search.SearchViewModel
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.remote.model.AnimeDto
+import com.ivor.cloudplay.domain.model.BrowseGenre
+import com.ivor.cloudplay.presentation.search.SearchViewModel
 
 /** Letters, then digits: six to a row so the keyboard fits a narrow column. */
 private val KEYBOARD_KEYS: List<List<Char>> = ("ABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890").toList().chunked(6)

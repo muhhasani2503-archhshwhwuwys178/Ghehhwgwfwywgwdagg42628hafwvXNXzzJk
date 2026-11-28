@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.tv
+package com.ivor.cloudplay.presentation.tv
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -36,12 +36,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.tv.material3.Icon
 import androidx.tv.material3.OutlinedButton
-import com.ivor.openstream.R
-import com.ivor.openstream.data.local.entity.DownloadEntity
-import com.ivor.openstream.domain.model.DownloadStatus
-import com.ivor.openstream.presentation.downloads.DownloadGroup
-import com.ivor.openstream.presentation.downloads.DownloadViewModel
-import com.ivor.openstream.presentation.downloads.formatBytes
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.local.entity.DownloadEntity
+import com.ivor.cloudplay.domain.model.DownloadStatus
+import com.ivor.cloudplay.presentation.downloads.DownloadGroup
+import com.ivor.cloudplay.presentation.downloads.DownloadViewModel
+import com.ivor.cloudplay.presentation.downloads.formatBytes
 
 /** What the confirm panel is about to delete. */
 private sealed interface PendingDelete {

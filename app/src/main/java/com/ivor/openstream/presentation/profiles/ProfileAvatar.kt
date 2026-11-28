@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.profiles
+package com.ivor.cloudplay.presentation.profiles
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

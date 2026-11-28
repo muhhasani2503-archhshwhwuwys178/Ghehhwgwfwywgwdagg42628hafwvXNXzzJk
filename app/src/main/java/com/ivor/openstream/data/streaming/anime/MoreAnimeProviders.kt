@@ -1,12 +1,12 @@
-package com.ivor.openstream.data.streaming.anime
+package com.ivor.cloudplay.data.streaming.anime
 
-import com.ivor.openstream.domain.model.HLS_MIME_TYPE
-import com.ivor.openstream.domain.model.SkipSegment
-import com.ivor.openstream.domain.model.SkipType
-import com.ivor.openstream.domain.model.StreamAudio
-import com.ivor.openstream.domain.model.StreamQuality
-import com.ivor.openstream.domain.model.StreamSubtitle
-import com.ivor.openstream.domain.model.VideoServer
+import com.ivor.cloudplay.domain.model.HLS_MIME_TYPE
+import com.ivor.cloudplay.domain.model.SkipSegment
+import com.ivor.cloudplay.domain.model.SkipType
+import com.ivor.cloudplay.domain.model.StreamAudio
+import com.ivor.cloudplay.domain.model.StreamQuality
+import com.ivor.cloudplay.domain.model.StreamSubtitle
+import com.ivor.cloudplay.domain.model.VideoServer
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope

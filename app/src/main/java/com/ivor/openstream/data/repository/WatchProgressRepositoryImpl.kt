@@ -1,10 +1,10 @@
-package com.ivor.openstream.data.repository
+package com.ivor.cloudplay.data.repository
 
-import com.ivor.openstream.data.local.dao.WatchProgressDao
-import com.ivor.openstream.data.local.entity.WatchProgressEntity
-import com.ivor.openstream.domain.model.WatchProgress
-import com.ivor.openstream.data.settings.AppSettingsStore
-import com.ivor.openstream.domain.repository.WatchProgressRepository
+import com.ivor.cloudplay.data.local.dao.WatchProgressDao
+import com.ivor.cloudplay.data.local.entity.WatchProgressEntity
+import com.ivor.cloudplay.domain.model.WatchProgress
+import com.ivor.cloudplay.data.settings.AppSettingsStore
+import com.ivor.cloudplay.domain.repository.WatchProgressRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.CoroutineScope

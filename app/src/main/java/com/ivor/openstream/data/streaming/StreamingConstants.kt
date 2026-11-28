@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.streaming
+package com.ivor.cloudplay.data.streaming
 
 internal const val BROWSER_USER_AGENT =
     "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 " +

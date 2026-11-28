@@ -21,5 +21,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "OpenStream"
+rootProject.name = "CloudPlay"
 include(":app")

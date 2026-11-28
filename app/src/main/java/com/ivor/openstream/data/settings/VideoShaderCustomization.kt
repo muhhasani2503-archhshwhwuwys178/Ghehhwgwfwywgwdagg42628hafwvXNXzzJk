@@ -1,7 +1,7 @@
-package com.ivor.openstream.data.settings
+package com.ivor.cloudplay.data.settings
 
 import androidx.annotation.StringRes
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.descriptors.PrimitiveKind

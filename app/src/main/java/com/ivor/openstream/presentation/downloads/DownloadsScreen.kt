@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.downloads
+package com.ivor.cloudplay.presentation.downloads
 
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -106,14 +106,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
-import com.ivor.openstream.R
-import com.ivor.openstream.data.local.entity.DownloadEntity
-import com.ivor.openstream.data.local.entity.LocalMediaEntity
-import com.ivor.openstream.domain.model.DownloadStatus
-import com.ivor.openstream.presentation.components.CenteredListBox
-import com.ivor.openstream.presentation.components.ExpressiveBackButton
-import com.ivor.openstream.presentation.components.bottomContentPadding
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.local.entity.DownloadEntity
+import com.ivor.cloudplay.data.local.entity.LocalMediaEntity
+import com.ivor.cloudplay.domain.model.DownloadStatus
+import com.ivor.cloudplay.presentation.components.CenteredListBox
+import com.ivor.cloudplay.presentation.components.ExpressiveBackButton
+import com.ivor.cloudplay.presentation.components.bottomContentPadding
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)

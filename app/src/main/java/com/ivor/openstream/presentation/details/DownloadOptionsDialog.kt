@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.details
+package com.ivor.cloudplay.presentation.details
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -40,11 +40,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.ivor.openstream.R
-import com.ivor.openstream.domain.model.StreamQuality
-import com.ivor.openstream.domain.model.VideoServer
-import com.ivor.openstream.presentation.player.sourceDetails
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.domain.model.StreamQuality
+import com.ivor.cloudplay.domain.model.VideoServer
+import com.ivor.cloudplay.presentation.player.sourceDetails
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 
 /**
  * Long-press download picker: every resolved source with its provider and quality, so the user

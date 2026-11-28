@@ -1,11 +1,11 @@
-package com.ivor.openstream.presentation.home
+package com.ivor.cloudplay.presentation.home
 
-import com.ivor.openstream.data.settings.HomeRows
-import com.ivor.openstream.ui.theme.onScrim
-import com.ivor.openstream.presentation.components.SkeletonBox
-import com.ivor.openstream.presentation.components.AnimeCard
-import com.ivor.openstream.presentation.components.bottomContentPadding
-import com.ivor.openstream.presentation.components.byWidth
+import com.ivor.cloudplay.data.settings.HomeRows
+import com.ivor.cloudplay.ui.theme.onScrim
+import com.ivor.cloudplay.presentation.components.SkeletonBox
+import com.ivor.cloudplay.presentation.components.AnimeCard
+import com.ivor.cloudplay.presentation.components.bottomContentPadding
+import com.ivor.cloudplay.presentation.components.byWidth
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -32,8 +32,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Settings
-import com.ivor.openstream.domain.model.Profile
-import com.ivor.openstream.presentation.profiles.ProfileSwitchButton
+import com.ivor.cloudplay.domain.model.Profile
+import com.ivor.cloudplay.presentation.profiles.ProfileSwitchButton
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.DropdownMenu
@@ -85,10 +85,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil3.compose.AsyncImage
-import com.ivor.openstream.R
-import com.ivor.openstream.data.remote.model.AnimeDto
-import com.ivor.openstream.domain.model.WatchProgress
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.remote.model.AnimeDto
+import com.ivor.cloudplay.domain.model.WatchProgress
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 import java.util.Locale
 import kotlinx.coroutines.launch
 

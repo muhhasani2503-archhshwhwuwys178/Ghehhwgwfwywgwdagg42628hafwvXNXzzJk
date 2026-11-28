@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.settings
+package com.ivor.cloudplay.presentation.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -43,8 +43,8 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.ivor.openstream.presentation.components.ConnectedChoiceGroup
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.presentation.components.ConnectedChoiceGroup
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 
 // Building blocks shared by the Settings page, its search results and the video shader screen.
 

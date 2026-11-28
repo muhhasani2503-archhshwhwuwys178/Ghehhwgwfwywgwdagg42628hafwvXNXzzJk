@@ -1,4 +1,4 @@
-# OpenStream
+# CloudPlay
 
 Native Android app for discovering and streaming movies, series and anime. Metadata comes from TMDB;
 streams come from source extensions listed in a JSON catalog. Anime gets dedicated rows and handling
@@ -11,13 +11,13 @@ When a doc and the code disagree, trust the code, then fix the doc.
 
 ```sh
 ./gradlew :app:compileDebugKotlin     # fastest compile check
-./gradlew installDebug                # build + install (applicationId com.ivor.openstream.debug)
+./gradlew installDebug                # build + install (applicationId com.ivor.cloudplay.debug)
 ./gradlew :app:testDebugUnitTest      # JVM unit tests
 ```
 
 `local.properties` holds `TMDB_API_KEY` (falls back to `DEMO_KEY`) and optionally
-`VIDKING_API_BASE_URL`. `assembleRelease` signs when `OPENSTREAM_KEYSTORE_PATH`,
-`OPENSTREAM_KEYSTORE_PASSWORD`, `OPENSTREAM_KEY_ALIAS` and `OPENSTREAM_KEY_PASSWORD` are set in the
+`VIDKING_API_BASE_URL`. `assembleRelease` signs when `CLOUDPLAY_KEYSTORE_PATH`,
+`CLOUDPLAY_KEYSTORE_PASSWORD`, `CLOUDPLAY_KEY_ALIAS` and `CLOUDPLAY_KEY_PASSWORD` are set in the
 environment.
 `.github/workflows/build.yml` builds debug and release APKs as artifacts on pushes to (and pull
 requests into) `main` and `beta`, behind an `authorize` job so fork PRs from outsiders build
@@ -126,7 +126,7 @@ Rules:
   from that folder because the cast proxy fetches whatever URL it is given. Deleting a download
   deletes its saved subtitles.
 - **Network.** `AppDns` (DNS-over-HTTPS, default AdGuard, chosen in Settings) backs every OkHttp
-  client and Coil's image loader (`OpenStreamApp`), because some ISPs block TMDB at the DNS level.
+  client and Coil's image loader (`CloudPlayApp`), because some ISPs block TMDB at the DNS level.
   Media3 playback/downloads and WebView sources still use the system resolver.
 - **Settings.** `AppSettingsStore` (SharedPreferences) holds theme, dynamic color, DNS,
   Wi-Fi-only downloads and the subtitle languages saved with downloads; `MainActivity` applies the
@@ -145,7 +145,7 @@ Rules:
 - **Lists.** Watch Later plus user lists (`CustomListRepository`, `custom_lists` tables); Details has
   "Add to list" and "Mark all watched", the Saved tab shows the lists.
 - **Backup / diagnostics.** `LibraryBackup` (JSON, merge on restore) and `Diagnostics` (crash files
-  in `filesDir/crashes`, recorder installed in `OpenStreamApp`) back the Settings entries.
+  in `filesDir/crashes`, recorder installed in `CloudPlayApp`) back the Settings entries.
 - **Deep links.** `MainActivity` is `singleTask`; `DeepLinks` turns TMDB links (VIEW or shared text)
   into Details, `AppShortcut` handles launcher shortcuts.
 - **Downloads.** Everything goes through Media3's `DownloadManager` (`DownloadRepositoryImpl`):

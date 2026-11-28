@@ -1,8 +1,8 @@
-package com.ivor.openstream.data.streaming
+package com.ivor.cloudplay.data.streaming
 
 import android.os.SystemClock
-import com.ivor.openstream.domain.model.MediaIdentity
-import com.ivor.openstream.domain.model.ServerResolution
+import com.ivor.cloudplay.domain.model.MediaIdentity
+import com.ivor.cloudplay.domain.model.ServerResolution
 import javax.inject.Inject
 import javax.inject.Singleton
 

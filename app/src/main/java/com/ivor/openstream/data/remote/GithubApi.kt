@@ -1,4 +1,4 @@
-package com.ivor.openstream.data.remote
+package com.ivor.cloudplay.data.remote
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -22,6 +22,6 @@ data class GithubAssetDto(
 )
 
 interface GithubApi {
-    @GET("repos/ivorisnoob/openstream/releases/latest")
+    @GET("repos/ivorisnoob/cloudplay/releases/latest")
     suspend fun getLatestRelease(): GithubReleaseDto
 }

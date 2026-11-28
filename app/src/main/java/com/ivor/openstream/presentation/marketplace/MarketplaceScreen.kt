@@ -1,10 +1,10 @@
-package com.ivor.openstream.presentation.marketplace
+package com.ivor.cloudplay.presentation.marketplace
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.background
 
-import com.ivor.openstream.presentation.components.CenteredListBox
+import com.ivor.cloudplay.presentation.components.CenteredListBox
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -63,8 +63,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import com.ivor.openstream.presentation.components.ConnectedChoiceGroup
-import com.ivor.openstream.data.settings.SourceSearchMode
+import com.ivor.cloudplay.presentation.components.ConnectedChoiceGroup
+import com.ivor.cloudplay.data.settings.SourceSearchMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.runtime.mutableStateOf
@@ -81,12 +81,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
-import com.ivor.openstream.R
-import com.ivor.openstream.domain.model.MarketplaceExtension
-import com.ivor.openstream.domain.model.MarketplaceSort
-import com.ivor.openstream.presentation.components.ExpressiveBackButton
-import com.ivor.openstream.presentation.components.ExpressiveMotion
-import com.ivor.openstream.ui.theme.ExpressiveShapes
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.domain.model.MarketplaceExtension
+import com.ivor.cloudplay.domain.model.MarketplaceSort
+import com.ivor.cloudplay.presentation.components.ExpressiveBackButton
+import com.ivor.cloudplay.presentation.components.ExpressiveMotion
+import com.ivor.cloudplay.ui.theme.ExpressiveShapes
 
 private enum class MarketplaceTab(@StringRes val labelRes: Int) {
     BROWSE(R.string.mk_tab_browse),

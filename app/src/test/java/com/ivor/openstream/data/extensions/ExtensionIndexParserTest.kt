@@ -1,7 +1,7 @@
-package com.ivor.openstream.data.extensions
+package com.ivor.cloudplay.data.extensions
 
-import com.ivor.openstream.domain.model.ExtensionEngineType
-import com.ivor.openstream.domain.model.ExtensionStatus
+import com.ivor.cloudplay.domain.model.ExtensionEngineType
+import com.ivor.cloudplay.domain.model.ExtensionStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -76,7 +76,7 @@ class ExtensionIndexParserTest {
               "description": "Hindi route",
               "version": "2.1.0",
               "versionCode": 7,
-              "authors": ["OpenStream"],
+              "authors": ["CloudPlay"],
               "language": "Hindi",
               "tags": ["Movies", "hindi", "movies"],
               "status": 2,

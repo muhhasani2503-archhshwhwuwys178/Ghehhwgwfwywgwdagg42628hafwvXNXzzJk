@@ -1,4 +1,4 @@
-package com.ivor.openstream.presentation.tv
+package com.ivor.cloudplay.presentation.tv
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -51,7 +51,7 @@ import androidx.tv.material3.Button
 import androidx.tv.material3.Card
 import androidx.tv.material3.CardDefaults
 import coil3.compose.AsyncImage
-import com.ivor.openstream.R
+import com.ivor.cloudplay.R
 
 /** Sizes for the 960x540 dp canvas a 1080p TV gives the app. */
 object TvLayout {

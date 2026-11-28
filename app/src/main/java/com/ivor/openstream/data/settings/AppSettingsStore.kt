@@ -1,9 +1,9 @@
-package com.ivor.openstream.data.settings
+package com.ivor.cloudplay.data.settings
 
 import android.content.SharedPreferences
 import androidx.annotation.StringRes
-import com.ivor.openstream.R
-import com.ivor.openstream.data.playback.VolumeBooster
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.playback.VolumeBooster
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

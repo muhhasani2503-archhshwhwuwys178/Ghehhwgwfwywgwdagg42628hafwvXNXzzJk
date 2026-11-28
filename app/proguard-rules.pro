@@ -20,7 +20,7 @@
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
 # Named only in the manifest (Cast framework options), so R8 can't see it's used.
--keep class com.ivor.openstream.data.cast.CastOptionsProvider { *; }
+-keep class com.ivor.cloudplay.data.cast.CastOptionsProvider { *; }
 
 # Release: strip verbose logging (14+ files use android.util.Log).
 # Keep warnings/errors so crash triage still has signal.

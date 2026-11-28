@@ -1,12 +1,12 @@
-package com.ivor.openstream.data.subtitles
+package com.ivor.cloudplay.data.subtitles
 
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
-import com.ivor.openstream.R
-import com.ivor.openstream.data.remote.model.SubtitleDto
-import com.ivor.openstream.domain.model.DownloadTarget
-import com.ivor.openstream.domain.model.StreamSubtitle
+import com.ivor.cloudplay.R
+import com.ivor.cloudplay.data.remote.model.SubtitleDto
+import com.ivor.cloudplay.domain.model.DownloadTarget
+import com.ivor.cloudplay.domain.model.StreamSubtitle
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
