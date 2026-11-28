@@ -157,7 +157,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: read
-      contents: read
+      contents: write
 
     steps:
       - name: Checkout code
@@ -253,6 +253,22 @@ jobs:
           path: app/build/outputs/mapping/release/mapping.txt
           if-no-files-found: error
           retention-days: 90
+
+      # Publish APK to GitHub Releases
+      - name: Publish APK to GitHub Releases
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cloudplay-build-${{ github.run_number }}
+          name: CloudPlay Build ${{ github.run_number }}
+          body: |
+            CloudPlay APK Build
+
+            Build Number: ${{ github.run_number }}
+            Commit: ${{ github.sha }}
+          files: app/build/outputs/apk/release/*.apk
+          prerelease: true
+          fail_on_unmatched_files: true
 
   analyze:
     name: Analyze (${{ matrix.language }})
