@@ -1,4 +1,3 @@
-
 name: Build APKs
 
 on:
@@ -134,22 +133,6 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload Debug APK (arm64-v8a)
-        uses: actions/upload-artifact@v7
-        with:
-          name: app-debug-arm64-v8a
-          path: app/build/outputs/apk/debug/*arm64-v8a*.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload Debug APK (armeabi-v7a)
-        uses: actions/upload-artifact@v7
-        with:
-          name: app-debug-armeabi-v7a
-          path: app/build/outputs/apk/debug/*armeabi-v7a*.apk
-          if-no-files-found: error
-          retention-days: 14
-
   build-release:
     name: Build Release APK
     needs: authorize
@@ -222,27 +205,28 @@ jobs:
 
           ./gradlew assembleRelease --no-daemon --stacktrace
 
-      - name: Upload Release APK (Universal)
-        uses: actions/upload-artifact@v7
-        with:
-          name: app-release-universal
-          path: app/build/outputs/apk/release/*universal*.apk
-          if-no-files-found: error
-          retention-days: 14
+      - name: Prepare Universal APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p release-dist
 
-      - name: Upload Release APK (arm64-v8a)
-        uses: actions/upload-artifact@v7
-        with:
-          name: app-release-arm64-v8a
-          path: app/build/outputs/apk/release/*arm64-v8a*.apk
-          if-no-files-found: error
-          retention-days: 14
+          shopt -s nullglob
+          apks=(app/build/outputs/apk/release/*universal*.apk)
 
-      - name: Upload Release APK (armeabi-v7a)
+          if [[ ${#apks[@]} -ne 1 ]]; then
+            echo "Expected exactly one universal APK, found ${#apks[@]}." >&2
+            printf '%s\n' "${apks[@]}" >&2
+            exit 1
+          fi
+
+          cp "${apks[0]}" release-dist/OpenStream.apk
+
+      - name: Upload Release APK
         uses: actions/upload-artifact@v7
         with:
-          name: app-release-armeabi-v7a
-          path: app/build/outputs/apk/release/*armeabi-v7a*.apk
+          name: OpenStream
+          path: release-dist/OpenStream.apk
           if-no-files-found: error
           retention-days: 14
 
@@ -254,7 +238,7 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      # Publish APK to GitHub Releases
+      # Publish only the universal APK to GitHub Releases.
       - name: Publish APK to GitHub Releases
         if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
@@ -266,7 +250,7 @@ jobs:
 
             Build Number: ${{ github.run_number }}
             Commit: ${{ github.sha }}
-          files: app/build/outputs/apk/release/*.apk
+          files: release-dist/OpenStream.apk
           prerelease: true
           fail_on_unmatched_files: true
 
