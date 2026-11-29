@@ -1,3 +1,4 @@
+
 package com.ivor.cloudplay.data.providers.lk21
 
 import com.ivor.cloudplay.data.providers.CatalogProvider
@@ -17,7 +18,7 @@ class LayarKacaProvider @Inject constructor() : CatalogProvider {
     override val id = "lk21"
     override val name = "LK21"
 
-    private val mainUrl = "https://tv10.lk21official.cc"
+    private val mainUrl = "https://tv13.lk21official.cc"
 
     private data class Category(
         val id: String,
@@ -26,18 +27,25 @@ class LayarKacaProvider @Inject constructor() : CatalogProvider {
     )
 
     private val categories = listOf(
-        Category("latest", "Film Terbaru", "latest/"),
-        Category("top-series", "Series Unggulan", "top-series-today/"),
-        Category("latest-series", "Series Update", "latest-series/"),
-        Category("popular", "Top Bulan Ini", "populer/"),
-        Category("family", "Nonton Bareng Keluarga", "nonton-bareng-keluarga/"),
-        Category("action", "Action Terbaru", "genre/action/"),
-        Category("romance", "Romance Terbaru", "genre/romance/"),
-        Category("comedy", "Comedy Terbaru", "genre/comedy/"),
-        Category("horror", "Horror Terbaru", "genre/horror/"),
-        Category("korea", "Korea Terbaru", "country/south-korea/"),
-        Category("thailand", "Thailand Terbaru", "country/thailand/"),
-        Category("india", "India Terbaru", "country/india/")
+        Category("latest", "Film Terbaru", "latest"),
+        Category("popular", "Top Bulan Ini", "populer"),
+        Category("action", "Action Terbaru", "genre/action"),
+        Category("horror", "Horror Terbaru", "genre/horror"),
+        Category("romance", "Romance Terbaru", "genre/romance"),
+        Category("comedy", "Comedy Terbaru", "genre/comedy"),
+        Category("korea", "Korea Terbaru", "country/south-korea"),
+        Category("thailand", "Thailand Terbaru", "country/thailand"),
+        Category("india", "India Terbaru", "country/india"),
+        Category(
+            "top-series",
+            "Series Unggulan",
+            "nontondrama?page=top-movie-today"
+        ),
+        Category(
+            "latest-series",
+            "Series Update",
+            "nontondrama?page=latest-series"
+        )
     )
 
     private val client = OkHttpClient.Builder()
@@ -60,9 +68,9 @@ class LayarKacaProvider @Inject constructor() : CatalogProvider {
                             .url(url)
                             .header(
                                 "User-Agent",
-                                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+                                "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
                             )
-                            .header("Accept", "*/*")
+                            .header("Accept", "text/html,application/xhtml+xml")
                             .header("Referer", "$mainUrl/")
                             .build()
 
@@ -74,20 +82,21 @@ class LayarKacaProvider @Inject constructor() : CatalogProvider {
                             }
 
                             response.body?.string()
-                                ?: throw IOException("Halaman kosong: ${category.name}")
+                                ?: throw IOException("Halaman kosong")
                         }
 
                         val document = Jsoup.parse(html, url)
 
                         val cards = document.select(
-                            "div#post-container article, " +
-                            "div.grid-archive article, " +
-                            "div.widget article, " +
-                            "article.item"
+                            "article:has(h3.poster-title)"
                         )
 
                         val titles = cards.mapNotNull { card ->
                             parseCard(card, category)
+                        }
+
+                        if (titles.isEmpty()) {
+                            errors.add("${category.name}: tidak ada film terbaca")
                         }
 
                         allTitles.addAll(titles)
@@ -97,12 +106,14 @@ class LayarKacaProvider @Inject constructor() : CatalogProvider {
                     }
                 }
 
-                val result = allTitles.distinctBy { "${it.categoryId}:${it.id}" }
+                val result = allTitles.distinctBy {
+                    "${it.categoryId}:${it.id}"
+                }
 
                 if (result.isEmpty()) {
                     throw IOException(
-                        "Katalog LK21 kosong atau tidak dapat diakses. " +
-                        errors.joinToString("; ")
+                        "Katalog LK21 kosong. " +
+                            errors.joinToString("; ")
                     )
                 }
 
@@ -114,65 +125,57 @@ class LayarKacaProvider @Inject constructor() : CatalogProvider {
         element: Element,
         category: Category
     ): ProviderTitle? {
-        val rawTitle = element.select(
-            "h3.poster-title, h2.entry-title, h1.page-title, div.title"
-        ).text().trim()
 
-        if (rawTitle.isBlank()) return null
+        val rawTitle = element
+            .selectFirst("h3.poster-title")
+            ?.text()
+            ?.trim()
+            ?: return null
 
         val link = element.selectFirst("a[href]") ?: return null
-        val href = link.absUrl("href").ifBlank { link.attr("href") }
+
+        val href = link.absUrl("href")
+            .ifBlank { link.attr("href") }
 
         if (!href.startsWith("http")) return null
 
-        val image = element.selectFirst("img")
+        val image = element.selectFirst("img[itemprop=image], img")
+
         val rawPoster = image?.let {
-            it.attr("data-src").ifBlank {
-                it.attr("data-lazy-src").ifBlank { it.attr("src") }
-            }
+            it.attr("data-src")
+                .ifBlank {
+                    it.attr("data-lazy-src")
+                        .ifBlank { it.attr("src") }
+                }
         }
 
         val poster = rawPoster
             ?.takeIf { it.isNotBlank() }
-            ?.let { value ->
+            ?.let {
                 when {
-                    value.startsWith("//") -> "https:$value"
-                    value.startsWith("http") -> value
-                    else -> image?.absUrl(
-                        if (image.hasAttr("data-src")) "data-src"
-                        else if (image.hasAttr("data-lazy-src")) "data-lazy-src"
-                        else "src"
-                    )
+                    it.startsWith("//") -> "https:$it"
+                    it.startsWith("http") -> it
+                    else -> image?.absUrl("data-src")
                 }
             }
 
         val cleanTitle = rawTitle
-            .replace(
-                Regex("(?i)(nonton serial|nonton film|nonton|sub indo|di lk21|lk21|layarkaca21)"),
-                ""
-            )
-            .replace(Regex("(?i)\\bseason\\s*\\d+.*"), "")
             .replace(Regex("\\(\\d{4}\\)"), "")
             .trim()
 
         if (cleanTitle.isBlank()) return null
 
         val cardText = element.text()
-        val year = element.select("div.year, span.year")
-            .text()
-            .trim()
-            .toIntOrNull()
-            ?: Regex("\\b(\\d{4})\\b")
-                .find(cardText)
-                ?.groupValues
-                ?.getOrNull(1)
-                ?.toIntOrNull()
+
+        val year = Regex("\\b(19|20)\\d{2}\\b")
+            .find(cardText)
+            ?.value
 
         return ProviderTitle(
             id = href,
             title = cleanTitle,
             posterUrl = poster,
-            year = year?.toString(),
+            year = year,
             categoryId = category.id,
             categoryName = category.name
         )
