@@ -285,7 +285,6 @@ fun HomeScreen(
                                 }
                                 }
                             }
-                        }
                     } else {
                     // In the order chosen in Settings > Home screen, without the rows turned off there.
                     val railsByKey = state.rails.associateBy { it.key }
