@@ -1,5 +1,5 @@
 
-package com.ivor.cloudplay.data.providers.lk21
+package com.ivor.openstream.data.providers.lk21
 
 import android.util.Base64
 import android.util.Log
@@ -560,6 +560,40 @@ object HydraxProxy {
                     "timeMs=$timeTaken contentLength=$contentLength"
             )
 
+            if (!response.isSuccessful) {
+                output.write(
+                    "HTTP/1.1 $code ${response.message}\r\n".toByteArray()
+                )
+                output.write(
+                    "Content-Length: 0\r\nConnection: close\r\n\r\n"
+                        .toByteArray()
+                )
+                output.flush()
+
+                Log.w(
+                    "HydraxProxy",
+                    "[$clientId] [!] Hydrax Error $code. " +
+                        "Memutus body stream."
+                )
+                return
+            }
+
+            val responseBody = response.body ?: run {
+                Log.e(
+                    "HydraxProxy",
+                    "[$clientId] Response body kosong."
+                )
+                output.write(
+                    "HTTP/1.1 502 Bad Gateway\r\n".toByteArray()
+                )
+                output.write(
+                    "Content-Length: 0\r\nConnection: close\r\n\r\n"
+                        .toByteArray()
+                )
+                output.flush()
+                return
+            }
+
             output.write(
                 "HTTP/1.1 $code ${response.message}\r\n".toByteArray()
             )
@@ -595,17 +629,7 @@ object HydraxProxy {
 
             output.flush()
 
-            if (!response.isSuccessful) {
-                Log.w(
-                    "HydraxProxy",
-                    "[$clientId] [!] Hydrax Error $code. " +
-                        "Memutus body stream."
-                )
-                return
-            }
-
-            val inputStream =
-                response.body.byteStream()
+            val inputStream = responseBody.byteStream()
 
             val keyBytes =
                 keyHex.toByteArray(Charsets.UTF_8)
