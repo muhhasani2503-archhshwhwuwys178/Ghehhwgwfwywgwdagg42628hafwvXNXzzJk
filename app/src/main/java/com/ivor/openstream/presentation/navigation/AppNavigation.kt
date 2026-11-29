@@ -1,4 +1,5 @@
 package com.ivor.cloudplay.presentation.navigation
+import android.net.Uri
 
 import com.ivor.cloudplay.data.local.entity.LOCAL_MEDIA_TYPE
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -31,6 +32,7 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import com.ivor.cloudplay.presentation.details.DetailsScreen
+import com.ivor.cloudplay.presentation.lk21.Lk21DetailsScreen
 import com.ivor.cloudplay.presentation.person.PersonScreen
 import com.ivor.cloudplay.presentation.home.HomeScreen
 import com.ivor.cloudplay.presentation.downloads.DownloadsScreen
@@ -149,6 +151,10 @@ sealed class Screen(
     data object Details : Screen("details/{mediaType}/{animeId}") {
         fun createRoute(mediaType: String, animeId: Int) = "details/$mediaType/$animeId"
     }
+    data object Lk21Details : Screen("lk21_details/{url}") {
+        fun createRoute(url: String) = "lk21_details/${Uri.encode(url)}"
+    }
+
 
     data object Player : Screen("player/{mediaType}/{animeId}/{season}/{episode}?downloadId={downloadId}&localMediaId={localMediaId}") {
         fun createRoute(
@@ -335,6 +341,9 @@ fun AppNavigation(
                         onOpenDetails = { mediaType, id ->
                             navController.navigate(Screen.Details.createRoute(mediaType, id))
                         },
+                        onLk21Click = { url ->
+                            navController.navigate(Screen.Lk21Details.createRoute(url))
+                        },
                         onSettingsClick = { navController.navigate(Screen.Settings.route) },
                         profile = activeProfile,
                         onSwitchProfile = { showProfilePicker = true }
@@ -502,6 +511,16 @@ fun AppNavigation(
                                 restoreState = true
                             }
                         }
+                    )
+                }
+
+                composable(
+                    route = Screen.Lk21Details.route,
+                    arguments = listOf(navArgument("url") { type = NavType.StringType })
+                ) {
+                    Lk21DetailsScreen(
+                        onBackClick = { navController.popBackStack() },
+                        onPlayClick = { /* Pemutar LK21 belum disambungkan */ }
                     )
                 }
 

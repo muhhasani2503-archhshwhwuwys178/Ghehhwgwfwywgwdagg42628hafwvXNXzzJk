@@ -58,6 +58,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -98,6 +99,7 @@ fun HomeScreen(
     onAnimeClick: (id: Int, mediaType: String) -> Unit,
     onResume: (WatchProgress) -> Unit,
     onOpenDetails: (mediaType: String, id: Int) -> Unit,
+    onLk21Click: (url: String) -> Unit,
     onSettingsClick: () -> Unit,
     profile: Profile? = null,
     onSwitchProfile: () -> Unit = {},
@@ -107,6 +109,15 @@ fun HomeScreen(
     val continueWatching by viewModel.continueWatching.collectAsState()
     val matches by viewModel.matches.collectAsState()
     val rowOrder by viewModel.rowOrder.collectAsState()
+    val lk21State by viewModel.lk21UiState.collectAsState()
+    var selectedSource by remember { mutableStateOf("tmdb") }
+
+    LaunchedEffect(selectedSource) {
+        if (selectedSource == "lk21") {
+            viewModel.loadLk21Catalog()
+        }
+    }
+
     val open: (AnimeDto) -> Unit = { onAnimeClick(it.id, if (it.isMovie) "movie" else "tv") }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -157,6 +168,125 @@ fun HomeScreen(
                         )
                     }
 
+                    item(key = "source_tabs") {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Button(
+                                onClick = { selectedSource = "tmdb" },
+                                modifier = Modifier.weight(1f),
+                                enabled = selectedSource != "tmdb"
+                            ) {
+                                Text("TMDB")
+                            }
+
+                            Button(
+                                onClick = { selectedSource = "lk21" },
+                                modifier = Modifier.weight(1f),
+                                enabled = selectedSource != "lk21"
+                            ) {
+                                Text("LK21")
+                            }
+                        }
+                    }
+
+                    if (selectedSource == "lk21") {
+                        item(key = "lk21_catalog") {
+                            when {
+                                lk21State.isLoading -> {
+                                    Text(
+                                        "Memuat katalog LK21...",
+                                        modifier = Modifier.padding(16.dp)
+                                    )
+                                }
+                                lk21State.error != null -> {
+                                    Column(modifier = Modifier.padding(16.dp)) {
+                                        Text("LK21: ${lk21State.error}")
+                                        Button(onClick = { viewModel.loadLk21Catalog() }) {
+                                            Text("Coba lagi")
+                                        }
+                                    }
+                                }
+                                lk21State.titles.isEmpty() -> {
+                                    Text(
+                                        "Belum ada film dari LK21.",
+                                        modifier = Modifier.padding(16.dp)
+                                    )
+                                }
+                                else -> {
+                                    val groupedTitles = lk21State.titles
+                                        .groupBy { it.categoryId ?: "other" }
+
+                                    val categoryOrder = listOf(
+                                        "latest", "top-series", "latest-series",
+                                        "popular", "family", "action", "romance",
+                                        "comedy", "horror", "korea", "thailand", "india"
+                                    )
+
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(20.dp)
+                                    ) {
+                                        categoryOrder.forEach { categoryId ->
+                                            val titles = groupedTitles[categoryId].orEmpty()
+
+                                            if (titles.isNotEmpty()) {
+                                                Column {
+                                                    Text(
+                                                        titles.first().categoryName ?: "LK21",
+                                                        modifier = Modifier.padding(
+                                                            start = 16.dp,
+                                                            bottom = 10.dp
+                                                        ),
+                                                        style = MaterialTheme.typography.titleLarge
+                                                    )
+
+                                                    LazyRow(
+                                                        contentPadding = PaddingValues(horizontal = 16.dp),
+                                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                                    ) {
+                                                        items(
+                                                            items = titles,
+                                                            key = { "${categoryId}:${it.id}" }
+                                                        ) { title ->
+                                                            Column(
+                                                                modifier = Modifier
+                                                                    .width(130.dp)
+                                                                    .clickable {
+                                                                        onLk21Click(title.id)
+                                                                    }
+                                                            ) {
+                                                                AsyncImage(
+                                                                    model = title.posterUrl,
+                                                                    contentDescription = title.title,
+                                                                    modifier = Modifier
+                                                                        .fillMaxWidth()
+                                                                        .aspectRatio(2f / 3f)
+                                                                        .clip(ExpressiveShapes.medium),
+                                                                    contentScale = ContentScale.Crop
+                                                                )
+
+                                                                Text(
+                                                                    text = title.title,
+                                                                    maxLines = 2,
+                                                                    overflow = TextOverflow.Ellipsis,
+                                                                    style = MaterialTheme.typography.titleSmall
+                                                                )
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                                }
+                            }
+                        }
+                    } else {
                     // In the order chosen in Settings > Home screen, without the rows turned off there.
                     val railsByKey = state.rails.associateBy { it.key }
                     rowOrder.forEach { key ->
@@ -189,6 +319,7 @@ fun HomeScreen(
                                 }
                             }
                         }
+                    }
                     }
                 }
             }

@@ -5,7 +5,9 @@ data class ProviderTitle(
     val title: String,
     val posterUrl: String? = null,
     val description: String? = null,
-    val year: String? = null
+    val year: String? = null,
+    val categoryId: String? = null,
+    val categoryName: String? = null
 )
 
 interface CatalogProvider {

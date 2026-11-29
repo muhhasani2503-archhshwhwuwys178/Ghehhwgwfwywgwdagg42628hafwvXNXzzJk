@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ivor.cloudplay.R
 import com.ivor.cloudplay.data.images.ArtworkPrefetcher
+import com.ivor.cloudplay.data.providers.ProviderRegistry
+import com.ivor.cloudplay.data.providers.ProviderTitle
 import com.ivor.cloudplay.data.images.TmdbImages
 import com.ivor.cloudplay.data.local.entity.TitleRatingEntity
 import com.ivor.cloudplay.data.local.entity.WatchLaterEntity
@@ -73,6 +75,12 @@ sealed interface HomeUiState {
     data class Error(val message: String) : HomeUiState
 }
 
+data class Lk21UiState(
+    val isLoading: Boolean = false,
+    val titles: List<ProviderTitle> = emptyList(),
+    val error: String? = null
+)
+
 /** A taste match for the "Top matches for you" rail. */
 data class MatchUi(
     val item: AnimeDto,
@@ -84,6 +92,7 @@ data class MatchUi(
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
+    private val providerRegistry: ProviderRegistry,
     private val repository: AnimeRepository,
     private val watchProgressRepository: WatchProgressRepository,
     private val hiddenTitlesRepository: HiddenTitlesRepository,
@@ -101,6 +110,29 @@ class HomeViewModel @Inject constructor(
     val uiState: StateFlow<HomeUiState> = combine(_uiState, hiddenTitlesRepository.hiddenKeys) { state, hidden ->
         if (state is HomeUiState.Success && hidden.isNotEmpty()) state.without(hidden) else state
     }.stateIn(viewModelScope, SharingStarted.Eagerly, HomeUiState.Loading)
+
+    private val _lk21UiState = MutableStateFlow(Lk21UiState())
+    val lk21UiState: StateFlow<Lk21UiState> = _lk21UiState
+
+    fun loadLk21Catalog() {
+        if (_lk21UiState.value.isLoading) return
+        viewModelScope.launch {
+            _lk21UiState.value = _lk21UiState.value.copy(isLoading = true, error = null)
+            val provider = providerRegistry.get("lk21")
+            if (provider == null) {
+                _lk21UiState.value = Lk21UiState(error = "Provider LK21 tidak ditemukan")
+                return@launch
+            }
+            provider.getCatalog().fold(
+                onSuccess = { titles ->
+                    _lk21UiState.value = Lk21UiState(titles = titles)
+                },
+                onFailure = { error ->
+                    _lk21UiState.value = Lk21UiState(error = error.message ?: "Gagal memuat katalog LK21")
+                }
+            )
+        }
+    }
 
     val continueWatching: StateFlow<List<WatchProgress>> = watchProgressRepository.continueWatching()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
