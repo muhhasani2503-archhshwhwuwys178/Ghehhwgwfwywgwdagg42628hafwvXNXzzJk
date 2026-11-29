@@ -50,8 +50,8 @@ data class Lk21Server(
 )
 
 enum class Lk21ServerType {
-    P2P,
-    HYDRAX
+    ABYSS,
+    P2P
 }
 
 data class Lk21Stream(

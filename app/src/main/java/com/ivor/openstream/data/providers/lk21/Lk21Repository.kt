@@ -45,9 +45,7 @@ class Lk21Repository @Inject constructor() {
         url: String,
         referer: String
     ): String = withContext(Dispatchers.IO) {
-
         client.newCall(request(url, referer)).execute().use { response ->
-
             if (!response.isSuccessful) {
                 throw IOException("HTTP ${response.code}: $url")
             }
@@ -57,15 +55,11 @@ class Lk21Repository @Inject constructor() {
         }
     }
 
-    // MOVIE CATALOG
-
     suspend fun getMovies(
         path: String = "latest"
     ): List<Lk21Movie> {
-
         val url = buildUrl(movieUrl, path)
         val html = fetch(url, "$movieUrl/")
-
         return parseMovies(html, url)
     }
 
@@ -73,53 +67,38 @@ class Lk21Repository @Inject constructor() {
         html: String,
         pageUrl: String
     ): List<Lk21Movie> {
-
         val document = Jsoup.parse(html, pageUrl)
 
         return document.select("article:has(h3.poster-title)")
             .mapNotNull { card ->
-
-                val titleElement =
-                    card.selectFirst("h3.poster-title")
-                        ?: return@mapNotNull null
+                val titleElement = card.selectFirst("h3.poster-title")
+                    ?: return@mapNotNull null
 
                 val title = cleanTitle(titleElement.text())
 
                 val link = card.selectFirst("a[href]")
                     ?: return@mapNotNull null
 
-                val detail = absoluteUrl(
-                    pageUrl,
-                    link.attr("href")
-                )
+                val detail = absoluteUrl(pageUrl, link.attr("href"))
 
-                if (detail.isBlank()) {
-                    return@mapNotNull null
-                }
-
-                val poster = extractPoster(card, pageUrl)
-                val year = extractYear(card.text())
+                if (detail.isBlank()) return@mapNotNull null
 
                 Lk21Movie(
                     id = detail,
                     title = title,
                     detailUrl = detail,
-                    posterUrl = poster,
-                    year = year
+                    posterUrl = extractPoster(card, pageUrl),
+                    year = extractYear(card.text())
                 )
             }
             .distinctBy { it.detailUrl }
     }
 
-    // SERIES CATALOG
-
     suspend fun getSeries(
         path: String = "latest-series"
     ): List<Lk21Series> {
-
         val url = buildUrl(seriesUrl, path)
         val html = fetch(url, "$seriesUrl/")
-
         return parseSeries(html, url)
     }
 
@@ -127,63 +106,46 @@ class Lk21Repository @Inject constructor() {
         html: String,
         pageUrl: String
     ): List<Lk21Series> {
-
         val document = Jsoup.parse(html, pageUrl)
 
         return document.select("article:has(h3.poster-title)")
             .mapNotNull { card ->
-
-                val titleElement =
-                    card.selectFirst("h3.poster-title")
-                        ?: return@mapNotNull null
+                val titleElement = card.selectFirst("h3.poster-title")
+                    ?: return@mapNotNull null
 
                 val title = cleanTitle(titleElement.text())
 
                 val link = card.selectFirst("a[href]")
                     ?: return@mapNotNull null
 
-                val detail = absoluteUrl(
-                    pageUrl,
-                    link.attr("href")
-                )
+                val detail = absoluteUrl(pageUrl, link.attr("href"))
 
-                if (detail.isBlank()) {
-                    return@mapNotNull null
-                }
-
-                val poster = extractPoster(card, pageUrl)
-                val year = extractYear(card.text())
+                if (detail.isBlank()) return@mapNotNull null
 
                 Lk21Series(
                     id = detail,
                     title = title,
                     detailUrl = detail,
-                    posterUrl = poster,
-                    year = year
+                    posterUrl = extractPoster(card, pageUrl),
+                    year = extractYear(card.text())
                 )
             }
             .distinctBy { it.detailUrl }
     }
 
-    // SERIES DETAILS
-
     suspend fun getSeriesDetails(
         url: String
     ): Lk21Series = withContext(Dispatchers.IO) {
-
         val html = fetch(url, "$seriesUrl/")
         val document = Jsoup.parse(html, url)
 
         val title = document.selectFirst("h1")
             ?.text()
             ?.trim()
-            ?: document.title()
-                .substringBefore(" - ")
-                .trim()
+            ?: document.title().substringBefore(" - ").trim()
 
-        val poster = document.selectFirst(
-            "meta[property=og:image]"
-        )?.attr("content")
+        val poster = document.selectFirst("meta[property=og:image]")
+            ?.attr("content")
             ?.takeIf { it.isNotBlank() }
             ?: document.selectFirst("img[itemprop=image]")
                 ?.let { image ->
@@ -200,30 +162,22 @@ class Lk21Repository @Inject constructor() {
                 ".description, .desc, .entry-content"
             )?.text()
 
-        val year = extractYear(document.text())
-
-        val seasons = parseSeasons(document)
-
         Lk21Series(
             id = url,
             title = title,
             detailUrl = url,
             posterUrl = poster,
-            year = year,
+            year = extractYear(document.text()),
             description = description,
-            seasons = seasons
+            seasons = parseSeasons(document)
         )
     }
-
-    // SEASONS AND EPISODES
 
     private fun parseSeasons(
         document: Document
     ): List<Lk21Season> {
-
-        val seasonElement =
-            document.selectFirst("#season-data")
-                ?: return emptyList()
+        val seasonElement = document.selectFirst("#season-data")
+            ?: return emptyList()
 
         val json = seasonElement.data()
             .ifBlank { seasonElement.html() }
@@ -232,25 +186,17 @@ class Lk21Repository @Inject constructor() {
         if (json.isBlank()) return emptyList()
 
         return try {
-
             val root = JSONObject(json)
             val seasons = mutableListOf<Lk21Season>()
-
             val keys = root.keys()
 
             while (keys.hasNext()) {
-
                 val key = keys.next()
-                val seasonNumber = key.toIntOrNull()
-                    ?: continue
-
-                val episodeArray = root.optJSONArray(key)
-                    ?: continue
-
+                val seasonNumber = key.toIntOrNull() ?: continue
+                val episodeArray = root.optJSONArray(key) ?: continue
                 val episodes = mutableListOf<Lk21Episode>()
 
                 for (index in 0 until episodeArray.length()) {
-
                     val item = episodeArray.optJSONObject(index)
                         ?: continue
 
@@ -273,10 +219,7 @@ class Lk21Repository @Inject constructor() {
                         "Episode $episodeNumber"
                     )
 
-                    val episodeUrl = absoluteUrl(
-                        seriesUrl,
-                        slug
-                    )
+                    val episodeUrl = absoluteUrl(seriesUrl, slug)
 
                     episodes.add(
                         Lk21Episode(
@@ -301,7 +244,6 @@ class Lk21Repository @Inject constructor() {
             }
 
             seasons.sortedBy { it.seasonNumber }
-
         } catch (e: Exception) {
             throw IOException(
                 "Gagal membaca data season: ${e.message}",
@@ -310,12 +252,9 @@ class Lk21Repository @Inject constructor() {
         }
     }
 
-    // EPISODE SERVERS
-
     suspend fun getEpisodeServers(
         episodeUrl: String
     ): List<Lk21Server> = withContext(Dispatchers.IO) {
-
         val html = fetch(episodeUrl, "$seriesUrl/")
         val document = Jsoup.parse(html, episodeUrl)
 
@@ -335,7 +274,6 @@ class Lk21Repository @Inject constructor() {
         element: Element,
         pageUrl: String
     ): Lk21Server? {
-
         val rawUrl = element.attr("data-url")
             .ifBlank { element.attr("href") }
 
@@ -351,17 +289,14 @@ class Lk21Repository @Inject constructor() {
             .ifBlank { serverId.uppercase() }
 
         val type = when {
-
             serverId.contains("p2p", true) ||
                 name.contains("p2p", true) -> {
                 Lk21ServerType.P2P
             }
 
-            serverId.contains("hydrax", true) ||
-                name.contains("hydrax", true) ||
-                serverId.contains("abyss", true) ||
+            serverId.contains("abyss", true) ||
                 name.contains("abyss", true) -> {
-                Lk21ServerType.HYDRAX
+                Lk21ServerType.ABYSS
             }
 
             else -> return null
@@ -375,13 +310,10 @@ class Lk21Repository @Inject constructor() {
         )
     }
 
-    // HELPERS
-
     private fun buildUrl(
         base: String,
         path: String
     ): String {
-
         val cleanPath = path.trim()
 
         return if (
@@ -394,18 +326,14 @@ class Lk21Repository @Inject constructor() {
         }
     }
 
-    private fun cleanTitle(
-        value: String
-    ): String {
+    private fun cleanTitle(value: String): String {
         return value
             .trim()
             .replace(Regex("\\(\\d{4}\\)"), "")
             .trim()
     }
 
-    private fun extractYear(
-        value: String
-    ): String? {
+    private fun extractYear(value: String): String? {
         return Regex("\\b(19|20)\\d{2}\\b")
             .find(value)
             ?.value
@@ -415,9 +343,7 @@ class Lk21Repository @Inject constructor() {
         card: Element,
         pageUrl: String
     ): String? {
-
-        val image = card.selectFirst("img")
-            ?: return null
+        val image = card.selectFirst("img") ?: return null
 
         val source = image.attr("data-src")
             .ifBlank { image.attr("data-lazy-src") }
@@ -433,7 +359,6 @@ class Lk21Repository @Inject constructor() {
         base: String,
         value: String
     ): String {
-
         return try {
             URI(base).resolve(value).toString()
         } catch (_: Exception) {
