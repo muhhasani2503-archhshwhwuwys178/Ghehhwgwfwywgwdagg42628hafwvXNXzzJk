@@ -20,6 +20,7 @@ class LayarKacaProvider @Inject constructor() : CatalogProvider {
     override val name = "LK21"
 
     private val mainUrl = "https://tv13.lk21official.cc"
+    private val seriesUrl = "https://dramamu.lk21.de"
 
     private data class Category(
         val id: String,
@@ -63,7 +64,8 @@ class LayarKacaProvider @Inject constructor() : CatalogProvider {
 
                 for (category in categories) {
                     try {
-                        val url = "$mainUrl/${category.path}"
+                        val baseUrl = if (category.id.contains("series", ignoreCase = true) || category.id == "top-series") seriesUrl else mainUrl
+                        val url = "$baseUrl/${category.path}"
 
                         val request = Request.Builder()
                             .url(url)
@@ -72,7 +74,7 @@ class LayarKacaProvider @Inject constructor() : CatalogProvider {
                                 "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
                             )
                             .header("Accept", "text/html,application/xhtml+xml")
-                            .header("Referer", "$mainUrl/")
+                            .header("Referer", "$baseUrl/")
                             .build()
 
                         val html = client.newCall(request).execute().use { response ->
@@ -172,6 +174,22 @@ class LayarKacaProvider @Inject constructor() : CatalogProvider {
             .find(cardText)
             ?.value
 
+        // LK21's series catalogue cards can still be marked up as schema.org/Movie.
+        // Prefer the visible episode/season markers from the card over schema/category labels.
+        val episodeMarker = element.selectFirst(
+            ".episode, [class*=episode], [itemprop=numberOfEpisodes]"
+        )?.text().orEmpty()
+        val seasonMarker = element.selectFirst(
+            ".duration, [class*=season], [itemprop=numberOfSeasons]"
+        )?.text().orEmpty()
+        val hasSeriesMarkers =
+            Regex("(?i)\\bEPS\\s*\\d*").containsMatchIn(episodeMarker) ||
+            Regex("(?i)\\bS\\.\\s*\\d+").containsMatchIn(seasonMarker) ||
+            element.selectFirst("[itemprop=numberOfEpisodes], [itemprop=numberOfSeasons]") != null
+
+        val categorySuggestsSeries = category.id.contains("series", ignoreCase = true) ||
+            category.id == "top-series"
+
         return ProviderTitle(
             id = href,
             title = cleanTitle,
@@ -179,7 +197,7 @@ class LayarKacaProvider @Inject constructor() : CatalogProvider {
             year = year,
             categoryId = category.id,
             categoryName = category.name,
-            contentType = if (category.id.contains("series", ignoreCase = true)) {
+            contentType = if (hasSeriesMarkers || categorySuggestsSeries) {
                 ProviderContentType.SERIES
             } else {
                 ProviderContentType.MOVIE
