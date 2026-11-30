@@ -1,5 +1,10 @@
 package com.ivor.cloudplay.data.providers
 
+enum class ProviderContentType {
+    MOVIE,
+    SERIES
+}
+
 data class ProviderTitle(
     val id: String,
     val title: String,
@@ -7,7 +12,8 @@ data class ProviderTitle(
     val description: String? = null,
     val year: String? = null,
     val categoryId: String? = null,
-    val categoryName: String? = null
+    val categoryName: String? = null,
+    val contentType: ProviderContentType = ProviderContentType.MOVIE
 )
 
 interface CatalogProvider {

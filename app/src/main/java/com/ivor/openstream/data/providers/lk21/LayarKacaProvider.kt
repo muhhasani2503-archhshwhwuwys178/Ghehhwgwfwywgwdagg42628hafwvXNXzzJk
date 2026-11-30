@@ -3,6 +3,7 @@ package com.ivor.cloudplay.data.providers.lk21
 
 import com.ivor.cloudplay.data.providers.CatalogProvider
 import com.ivor.cloudplay.data.providers.ProviderTitle
+import com.ivor.cloudplay.data.providers.ProviderContentType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -177,7 +178,12 @@ class LayarKacaProvider @Inject constructor() : CatalogProvider {
             posterUrl = poster,
             year = year,
             categoryId = category.id,
-            categoryName = category.name
+            categoryName = category.name,
+            contentType = if (category.id.contains("series", ignoreCase = true)) {
+                ProviderContentType.SERIES
+            } else {
+                ProviderContentType.MOVIE
+            }
         )
     }
 }
